@@ -12,7 +12,7 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.sensors.python import PythonSensor
 
-from sdi import ingest, validate, build_mart, query_layer, storage_metrics
+from sdi import ingest, validate, build_mart, query_layer, storage_metrics, publish_bi
 
 default_args = dict(owner="sdi", retries=1, retry_delay=dt.timedelta(minutes=1))
 
@@ -48,6 +48,7 @@ with DAG(
     summary = task("build_summary_tables", query_layer.build_summary_tables)
     storage = task("collect_storage_metrics", storage_metrics.collect_storage_metrics)
     queries = task("run_analytical_queries", query_layer.run_queries)
+    publish = task("publish_to_powerbi", publish_bi.publish_bi)
 
     (wait_for_files >> setup >> batch >> stream >> check
-     >> dims >> facts >> summary >> storage >> queries)
+     >> dims >> facts >> summary >> storage >> queries >> publish)
