@@ -29,6 +29,8 @@ TABLES = {
     "dim_warehouse": "warehouse_key > 0",
     "fact_sales": "TRUE",
     "fact_demand": "TRUE",
+    "agg_inventory_plan": "TRUE",      # inventory plan per hospital and medicine (Power BI page 5)
+    "agg_kpi_alerts": "TRUE",          # KPI alerts with likely cause and recommended action (Action center)
 }
 
 

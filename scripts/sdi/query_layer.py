@@ -32,7 +32,7 @@ def build_summary_tables():
         con.execute(open(config.SQL_DIR / "duckdb" / "02_summary_tables.sql", encoding="utf-8").read())
         sizes = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                  for t in ("agg_sales_month", "agg_demand_month", "agg_stock_cover",
-                           "agg_coldchain_wh_quarter", "agg_sales_day")}
+                           "agg_coldchain_wh_quarter", "agg_sales_day", "agg_inventory_plan", "agg_kpi_alerts")}
     print(f"[summary tables] rebuilt in {time.perf_counter() - t0:.2f}s:", sizes)
     return sizes
 

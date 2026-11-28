@@ -23,6 +23,7 @@ from typing import Any, Dict, List
 
 import psycopg2
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import HTMLResponse
 
 from sdi import config                       # same folders, database settings and file names as the pipeline
 from sdi.api_trigger import call, trigger   # small client for the Airflow REST API
@@ -77,6 +78,14 @@ def create_log_table():
             cur.execute("""CREATE TABLE IF NOT EXISTS monitoring.api_requests (
                                request_id SERIAL PRIMARY KEY, requested_at TIMESTAMP DEFAULT now(),
                                endpoint TEXT, file_name TEXT, rows_received INTEGER, status TEXT, message TEXT)""")
+            cur.execute("""CREATE TABLE IF NOT EXISTS monitoring.reorder_requests (
+                               request_id SERIAL PRIMARY KEY, requested_at TIMESTAMP DEFAULT now(),
+                               gtin14 TEXT, med_name TEXT, hospital_id TEXT, hospital_name TEXT,
+                               order_qty INTEGER, stock_status TEXT, status TEXT DEFAULT 'Requested')""")
+            cur.execute("""CREATE TABLE IF NOT EXISTS monitoring.action_tasks (
+                               task_id SERIAL PRIMARY KEY, created_at TIMESTAMP DEFAULT now(), alert_id TEXT,
+                               area TEXT, severity TEXT, title TEXT, likely_cause TEXT, recommended_action TEXT,
+                               owner TEXT, due_date DATE, status TEXT DEFAULT 'Open', done_at TIMESTAMP)""")
     except Exception as e:
         print("database not ready yet:", e)
 
@@ -210,3 +219,109 @@ def requests_log(limit: int = 50):
                        FROM monitoring.api_requests ORDER BY request_id DESC LIMIT %s""", (limit,))
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+# ------------------------------------------------------------------ action buttons (Phase 2)
+# Power BI buttons can only OPEN a web address (Action type "Web URL"), so these are GET endpoints
+# that do the work and answer with a short page the user can read and close.
+def page(title, text, ok=True):
+    colour = "#1E8449" if ok else "#C0392B"
+    return HTMLResponse(f"""<html><head><title>{title}</title></head>
+        <body style="font-family:Segoe UI,Arial;max-width:640px;margin:60px auto">
+        <h2 style="color:{colour}">{title}</h2><p style="font-size:16px">{text}</p>
+        <p style="color:#666">You can close this tab and press <b>Refresh</b> in Power BI.</p></body></html>""")
+
+
+@app.get("/actions/reorder", response_class=HTMLResponse)
+def action_reorder(gtin14: str = "", medicine: str = "", hospital_id: str = "", hospital: str = "",
+                   qty: float = 0, stock_status: str = ""):
+    """Power BI button 'Raise reorder request': saves the selected row in monitoring.reorder_requests."""
+    if not gtin14 or not hospital_id:
+        log_request("/actions/reorder", status="rejected", message="no row selected")
+        return page("Select one row first", "Click exactly one row in the reorder list, then press the button.", ok=False)
+    if qty <= 0:
+        log_request("/actions/reorder", status="rejected", message=f"{medicine} @ {hospital}: nothing to order")
+        return page("Nothing to order", f"{medicine} at {hospital} has enough stock (suggested order is 0).", ok=False)
+    with psycopg2.connect(**config.PG) as conn, conn.cursor() as cur:
+        cur.execute("""INSERT INTO monitoring.reorder_requests
+                           (gtin14, med_name, hospital_id, hospital_name, order_qty, stock_status)
+                       VALUES (%s, %s, %s, %s, %s, %s) RETURNING request_id""",
+                    (gtin14, medicine, hospital_id, hospital, round(qty), stock_status))
+        request_id = cur.fetchone()[0]
+    log_request("/actions/reorder", rows=round(qty), message=f"#{request_id} {medicine} @ {hospital}")
+    return page(f"Reorder request #{request_id} saved",
+                f"{round(qty):,} packs of <b>{medicine}</b> for <b>{hospital}</b> ({stock_status}).")
+
+
+@app.get("/actions/next-refresh", response_class=HTMLResponse)
+def action_next_refresh():
+    """Power BI button 'Load new data': starts the generator for the next refresh number."""
+    done = [int(p.stem[len("refresh"):-len("_stats")]) for p in config.GENERATED.glob("refresh*_stats.json")]
+    refresh = max(done, default=0) + 1
+    try:
+        run = trigger("sdi_generate_data", {"refresh": refresh})
+    except Exception as e:
+        log_request("/actions/next-refresh", status="failed", message=str(e))
+        return page("Airflow could not be reached", str(e), ok=False)
+    log_request("/actions/next-refresh", message=f"refresh {refresh}: {run['dag_run_id']}")
+    return page(f"Refresh {refresh} started",
+                "The generator is writing 3 new months of data. The pipeline loads and publishes it within "
+                "about 5 minutes (watch it in Airflow or Grafana).")
+
+
+@app.get("/actions/run-pipeline", response_class=HTMLResponse)
+def action_run_pipeline():
+    """Power BI button 'Run pipeline now'."""
+    try:
+        run = trigger("sdi_pipeline")
+    except Exception as e:
+        log_request("/actions/run-pipeline", status="failed", message=str(e))
+        return page("Airflow could not be reached", str(e), ok=False)
+    log_request("/actions/run-pipeline", message=run["dag_run_id"])
+    return page("Pipeline started", f"Run <b>{run['dag_run_id']}</b> is on its way. It only loads data if new files "
+                                     "are waiting in data/landing.")
+
+DUE_DAYS = {"1 High": 3, "2 Medium": 7, "3 Low": 14}      # how soon a task is due, by alert severity
+
+
+@app.get("/actions/create-task", response_class=HTMLResponse)
+def action_create_task(alert_id: str = ""):
+    """Power BI button 'Create task': copies the selected KPI alert into monitoring.action_tasks."""
+    if not alert_id:
+        log_request("/actions/create-task", status="rejected", message="no alert selected")
+        return page("Select one alert first", "Click exactly one alert in the list, then press the button.", ok=False)
+    with psycopg2.connect(**config.PG) as conn, conn.cursor() as cur:
+        cur.execute("""SELECT area, severity, title, likely_cause, recommended_action, owner
+                       FROM bi.agg_kpi_alerts WHERE alert_id = %s""", (alert_id,))
+        alert = cur.fetchone()
+        if alert is None:
+            log_request("/actions/create-task", status="rejected", message=f"unknown alert {alert_id}")
+            return page("Alert not found", "Press Refresh in Power BI and try again.", ok=False)
+        cur.execute("SELECT task_id FROM monitoring.action_tasks WHERE alert_id = %s AND status = 'Open'", (alert_id,))
+        open_task = cur.fetchone()
+        if open_task:
+            log_request("/actions/create-task", status="rejected", message=f"task #{open_task[0]} already open")
+            return page(f"Task #{open_task[0]} is already open", f"{alert[2]} already has an open task.", ok=False)
+        area, severity, title, cause, action, owner = alert
+        due = dt.date.today() + dt.timedelta(days=DUE_DAYS.get(severity, 7))
+        cur.execute("""INSERT INTO monitoring.action_tasks
+                           (alert_id, area, severity, title, likely_cause, recommended_action, owner, due_date)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING task_id""",
+                    (alert_id, area, severity, title, cause, action, owner, due))
+        task_id = cur.fetchone()[0]
+    log_request("/actions/create-task", message=f"#{task_id} {title}")
+    return page(f"Task #{task_id} created",
+                f"<b>{action}</b><br>Owner: {owner} &middot; due {due:%d %b %Y}<br>Why: {title} ({cause}).")
+
+
+@app.get("/actions/task-done", response_class=HTMLResponse)
+def action_task_done(task_id: int = 0):
+    """Power BI button 'Mark task done'."""
+    with psycopg2.connect(**config.PG) as conn, conn.cursor() as cur:
+        cur.execute("""UPDATE monitoring.action_tasks SET status = 'Done', done_at = now()
+                       WHERE task_id = %s AND status = 'Open' RETURNING title""", (task_id,))
+        row = cur.fetchone()
+    if row is None:
+        log_request("/actions/task-done", status="rejected", message=f"task {task_id} not open")
+        return page("Select one open task first", "Click exactly one open task in the task list.", ok=False)
+    log_request("/actions/task-done", message=f"#{task_id} done")
+    return page(f"Task #{task_id} done", row[0])
