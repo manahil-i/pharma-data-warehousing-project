@@ -325,3 +325,9 @@ def action_task_done(task_id: int = 0):
         return page("Select one open task first", "Click exactly one open task in the task list.", ok=False)
     log_request("/actions/task-done", message=f"#{task_id} done")
     return page(f"Task #{task_id} done", row[0])
+
+@app.get("/actions/no-action", response_class=HTMLResponse)
+def action_no_action(area: str = "This KPI"):
+    """Power BI KPI button when there is no open problem: nothing to fix."""
+    log_request("/actions/no-action", message=area)
+    return page(f"{area} is on track", "No alert is open for this selection, so there is nothing to fix right now.")
