@@ -3,7 +3,7 @@
 ### Group Members - IBA MS-DS KARACHI
 Syeda Fizza Rizvi - ERP 24745 || Manahil Imran - ERP 36400
 
-Demo videos: https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTeocRTlVH-q?usp=sharing
+Demo videos (both milestones): https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTeocRTlVH-q?usp=sharing
 
 | Milestone | What it covers |
 |---|---|
@@ -45,7 +45,7 @@ CSV files ──► data/landing ──► PostgreSQL staging ──► validati
    First time only: PostgreSQL server `localhost:5433`, database `pharma`, **Database** credentials airflow / airflow, accept the unencrypted connection.
 
 ## Refreshing the data
-Each refresh generates 3 new months by oversampling 2025 (refresh 1 = Jan–Mar 2026, 2 = Apr–Jun, 3 = Jul–Sep, 4 = Oct–Dec).
+Each refresh generates 3 new months by oversampling 2025 (refresh 1 = Jan–Mar 2026, 2 = Apr–Jun, 3 = Jul–Sep, 4 = Oct–Dec, 5 = Jan–Mar 2027, and so on). The calendar runs to Dec 2027, so up to refresh 8 is supported.
 1. Start the next refresh: open http://localhost:8000/actions/next-refresh (or trigger **sdi_generate_data** with `{"refresh": 3}`).
 2. Wait until **sdi_generate_data** and **sdi_pipeline** are green in Airflow (if the pipeline does not start, open http://localhost:8000/actions/run-pipeline).
 3. In Power BI click **Refresh**. The page subtitle shows the new "Data up to" date; KPIs, alerts and the reorder plan update automatically.
@@ -59,7 +59,7 @@ Each refresh generates 3 new months by oversampling 2025 (refresh 1 = Jan–Mar 
 | 4. Inventory | Inventory priorities: what needs ordering? (stock status, ABC × XYZ, reorder list) |
 | 5. Action center | What are we doing about it? (all alerts, task tracker) |
 
-* Filters on every page (synced): Year (single-select, default 2026), Region, Channel, Disease · **Reset** returns to the default.
+* Filters on every page (synced): Year (single-select, default 2027), Region, Channel, Disease · **Reset** returns to the default.
 * Red = worse than last year or below target, green = better or on target, purple = normal values. The 1 January bulk postings are excluded.
 * Pale lilac pages with dark purple text in Trebuchet MS (built into Power BI, so no font install is needed).
 * **Fix-now buttons:** when a KPI falls, the button turns red and shows the recommended action; Ctrl+click creates a task with an owner and a due date (High 3 days, Medium 7, Low 14). The buttons work in Power BI Desktop on the machine running Docker.
