@@ -10,7 +10,7 @@ Demo videos: https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTeocRT
 | 1 | Airflow pipeline from CSV files to an optimised analytical query layer, with 4 Grafana monitoring dashboards |
 | 2 | Power BI dashboard (5 pages) on the SDI mart, with KPI alerts, Fix-now action buttons and automatic refresh |
 
-**Milestone 2 deliverables:** [`deliverables/Phase.1.BI.Report.pdf`](deliverables/Phase.1.BI.Report.pdf) · [`deliverables/SDI.Excel.BI.xlsx`](deliverables/SDI.Excel.BI.xlsx) · [`powerbi/SDI_Dashboard.pbix`](powerbi/SDI_Dashboard.pbix)
+**Milestone 2 deliverables:** [`Reports/Phase.1.BI.Report.pdf`](Reports/Phase.1.BI.Report.pdf) · [`Excel Files/SDI.Excel.BI.xlsx`](Excel Files/SDI.Excel.BI.xlsx) · [`powerbi/SDI_Dashboard.pbix`](powerbi/SDI_Dashboard.pbix)
 
 ```
 CSV files ──► data/landing ──► PostgreSQL staging ──► validation ──► DuckDB star schema ──► summary tables ──► queries
