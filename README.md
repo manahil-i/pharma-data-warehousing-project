@@ -3,7 +3,7 @@
 ### Group Members - IBA MS-DS KARACHI
 Syeda Fizza Rizvi - ERP 24745 || Manahil Imran - ERP 36400
 
-Demo videos (both milestones): https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTeocRTlVH-q?usp=sharing
+Demo videos: https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTeocRTlVH-q?usp=sharing
 
 | Milestone | What it covers |
 |---|---|
