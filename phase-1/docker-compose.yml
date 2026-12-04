@@ -1,3 +1,4 @@
+name: sdi_project
 # =====================================================================
 # SDI pipeline – everything runs in Docker:
 #   postgres   : Airflow's own database + our "pharma" database (staging + monitoring)
