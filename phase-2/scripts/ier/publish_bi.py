@@ -23,10 +23,12 @@ def pg_type(duck_type):
 
 
 # table -> filter. 'Unknown' (-1) rows are left out so slicers have no 'Unknown' choice.
-# The calendar runs from 1 January of the first snapshot year to the end of the last snapshot month.
+# The calendar runs from 1 January of the first year to the end of the last month that appears in EITHER fact
+# (snapshot day, or dispatch / promised / delivery date). Otherwise deliveries after the last stock day have no
+# calendar row and Power BI shows a "(Blank)" year in the slicer.
 TABLES = {
-    "dim_date": "date_key BETWEEN (SELECT MIN(date_key) // 10000 * 10000 + 101 FROM fact_inventory_snapshot) "
-                "AND (SELECT MAX(date_key) // 100 * 100 + 31 FROM fact_inventory_snapshot)",
+    "dim_date": "date_key BETWEEN (SELECT MIN(k) // 10000 * 10000 + 101 FROM fact_dates) "
+                "AND (SELECT MAX(k) // 100 * 100 + 31 FROM fact_dates)",
     "dim_medicine": "medicine_key > 0",
     "dim_warehouse": "warehouse_key > 0",
     "dim_batch": "batch_key > 0",
@@ -40,6 +42,11 @@ TABLES = {
 def publish_bi():
     t0, tmp, counts = time.perf_counter(), tempfile.mkdtemp(), {}
     with mart(read_only=True) as con:
+        con.execute("""CREATE OR REPLACE TEMP VIEW fact_dates AS
+                       SELECT date_key AS k FROM fact_inventory_snapshot WHERE date_key > 0
+                       UNION ALL SELECT delivery_date_key FROM fact_replenishment WHERE delivery_date_key > 0
+                       UNION ALL SELECT dispatch_date_key FROM fact_replenishment WHERE dispatch_date_key > 0
+                       UNION ALL SELECT promised_date_key FROM fact_replenishment WHERE promised_date_key > 0""")
         columns = {}
         for table, where in TABLES.items():
             columns[table] = con.execute("SELECT column_name, data_type FROM duckdb_columns() "
