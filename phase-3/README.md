@@ -3,8 +3,6 @@
 ### Group Members - IBA MS-DS KARACHI
 Syeda Fizza Rizvi - ERP 24745 || Manahil Imran - ERP 36400
 
-**Phase 3 demo video:** _(add the link after recording)_
-
 **Deliverables:** [`Reports/Phase.3.Report.pdf`](Reports/Phase.3.Report.pdf) · [`ExcelFiles/Phase.3.DWH.Excel.xlsx`](ExcelFiles/Phase.3.DWH.Excel.xlsx) · [`ExcelFiles/Phase.3.BI.Excel.xlsx`](ExcelFiles/Phase.3.BI.Excel.xlsx) · [`powerbi/TCC_Dashboard.pbix`](powerbi/TCC_Dashboard.pbix)
 
 **Business question:** *Are our medicines kept in their allowed temperature range from the plant to the warehouse shelf – and which carriers deliver on time, in full and at a fair cost?*
