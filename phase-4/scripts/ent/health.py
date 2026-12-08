@@ -16,7 +16,7 @@ from sdi import config as sdi_config
 from ier import config as ier_config
 from tcc import config as tcc_config
 from . import config
-from .db import ent, pg, pg_query
+from .db import ent, pg, pg_query, run_sql_file
 
 STAGING = {"sdi": list(sdi_config.FILE_TABLES.values()), "ier": list(ier_config.FILE_TABLES.values()),
            "tcc": list(tcc_config.FILE_TABLES.values())}
@@ -44,7 +44,13 @@ def switch_on_mart_dags():
             print(f"[master] switched on {dag_id}")
 
 
+def ensure_monitoring_tables():
+    """The ENT monitoring tables must exist even before the first enterprise build (fresh install)."""
+    run_sql_file(config.SQL_DIR / "00_monitoring.sql")
+
+
 def detect_new_files():
+    ensure_monitoring_tables()
     switch_on_mart_dags()
     waiting = {mart: files_waiting(mart) for mart in config.MART_DAGS}
     print("[master] files waiting per mart:", waiting)
@@ -66,9 +72,9 @@ def running_mart_dags():
 
 
 def mart_unlocked(path):
-    """True if the mart file exists and no pipeline holds its write lock."""
+    """True unless a pipeline holds the write lock of the mart file (a mart not built yet is not locked)."""
     if not path.exists():
-        return False
+        return True
     try:
         duckdb.connect(str(path), read_only=True).close()
         return True
@@ -77,14 +83,20 @@ def mart_unlocked(path):
 
 
 def last_publish_time():
-    rows = pg_query("""SELECT MAX(logged_at) FROM monitoring.ent_build_log
-                       WHERE step = 'publish_to_powerbi' AND status = 'success'""")
+    try:
+        rows = pg_query("""SELECT MAX(logged_at) FROM monitoring.ent_build_log
+                           WHERE step = 'publish_to_powerbi' AND status = 'success'""")
+    except Exception:                    # table not created yet (fresh install)
+        return None
     return rows[0][0] if rows else None
 
 
 def last_load_time(mart):
-    rows = pg_query("SELECT MAX(loaded_at) FROM monitoring.etl_batches WHERE staging_table = ANY(%s) AND status = 'loaded'",
-                    (STAGING[mart],))
+    try:
+        rows = pg_query("SELECT MAX(loaded_at) FROM monitoring.etl_batches WHERE staging_table = ANY(%s) "
+                        "AND status = 'loaded'", (STAGING[mart],))
+    except Exception:                    # no mart pipeline has run yet
+        return None
     return rows[0][0] if rows else None
 
 
@@ -95,12 +107,19 @@ def marts_ready():
     if busy or locked:
         print(f"[ready?] not yet – running: {busy or 'none'}, locked / missing mart files: {locked or 'none'}")
         return False
-    print("[ready?] all three marts are idle and readable")
+    missing = [m for m, p in config.SOURCE_MARTS.items() if not p.exists()]
+    print(f"[ready?] no mart pipeline is running and no mart file is locked"
+          f"{' (not built yet: ' + ', '.join(missing) + ')' if missing else ''}")
     return True
 
 
 def marts_changed(force=False):
     """Skip the enterprise build when no mart loaded anything new since the last publish."""
+    missing = [m for m, p in config.SOURCE_MARTS.items() if not p.exists()]
+    if missing:                          # the enterprise needs all three marts (fresh install, files not copied yet)
+        print(f"[changed?] waiting for the first load of: {', '.join(missing)} – copy the CSV files into the "
+              "landing folders; the next master run loads them")
+        return False
     if force or not config.MART_FILE.exists():
         return True
     published = last_publish_time()
@@ -205,6 +224,7 @@ def check_conformance():
 
 # ------------------------------------------------------------------ freshness and SLA
 def record_mart_health():
+    ensure_monitoring_tables()
     run_id, rows = RUN_ID(), []
     for mart, path in config.SOURCE_MARTS.items():
         table, col = MAIN_FACT[mart]
@@ -222,12 +242,13 @@ def record_mart_health():
         size = round(path.stat().st_size / 1e6, 3) if path.exists() else None
         rows.append((run_id, mart, up_to, loaded, mins, waiting, n, status, size))
         print(f"[health] {mart}: data up to {up_to}, last load {loaded}, {waiting} files waiting, {n} fact rows")
-    with ent(read_only=True, attach=False) as con:
-        k, n = con.execute("SELECT MAX(date_key), COUNT(*) FROM fact_inventory_360").fetchone()
-    published = last_publish_time()
-    mins = round((dt.datetime.now() - published).total_seconds() / 60, 1) if published else None
-    rows.append((run_id, "ent", dt.datetime.strptime(str(k), "%Y%m%d").date(), published, mins, 0, n, "ok",
-                 round(config.MART_FILE.stat().st_size / 1e6, 3)))
+    if config.MART_FILE.exists():        # the enterprise file exists after the first build
+        with ent(read_only=True, attach=False) as con:
+            k, n = con.execute("SELECT MAX(date_key), COUNT(*) FROM fact_inventory_360").fetchone()
+        published = last_publish_time()
+        mins = round((dt.datetime.now() - published).total_seconds() / 60, 1) if published else None
+        rows.append((run_id, "ent", dt.datetime.strptime(str(k), "%Y%m%d").date() if k else None, published, mins,
+                     0, n, "ok", round(config.MART_FILE.stat().st_size / 1e6, 3)))
     with pg() as conn, conn.cursor() as cur:
         cur.executemany("""INSERT INTO monitoring.ent_mart_health (run_id, mart, data_up_to, last_loaded_at,
                            minutes_since_load, files_waiting, fact_rows, status, size_mb)
