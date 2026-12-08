@@ -1,0 +1,420 @@
+table fact_inventory_360
+	lineageTag: aecd6311-38c3-41d2-9dbc-2f7f51a921b9
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0030cd7f-be29-4586-835c-d43b4d356d9f
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3b069733-b3d9-4697-bb3d-eacde8253e23
+		summarizeBy: none
+		sourceColumn: warehouse_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column medicine_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 090a8c10-15e6-4002-af71-52b762e59d29
+		summarizeBy: none
+		sourceColumn: medicine_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a559f685-6981-4f88-b4bc-b837b71f1a07
+		summarizeBy: none
+		sourceColumn: storage_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column lots
+		dataType: int64
+		formatString: 0
+		lineageTag: 91c96b60-014f-4837-a90f-2274bb1aafab
+		summarizeBy: none
+		sourceColumn: lots
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 95785f9b-6a8d-47d4-9991-123d1a4c7602
+		summarizeBy: none
+		sourceColumn: closing_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: f38ca030-9bce-4770-9c19-3eb88624c252
+		summarizeBy: none
+		sourceColumn: available_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_value
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 8c1af0c5-bd3a-44b3-845f-8cbe66a40a65
+		summarizeBy: none
+		sourceColumn: closing_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 644070d0-6b34-44d6-a14a-9671d4e41a7f
+		summarizeBy: none
+		sourceColumn: received_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column outflow_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 0501e85f-ddd6-4f5a-8854-dfcdca69a344
+		summarizeBy: none
+		sourceColumn: outflow_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column expired_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 94291f47-e918-45be-a389-1918ce658545
+		summarizeBy: none
+		sourceColumn: expired_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column damaged_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ac6cc0c-6199-493f-b7a0-3e44e8caa2b2
+		summarizeBy: none
+		sourceColumn: damaged_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column near_expiry_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f8e7fc9-bc20-451f-be53-9baa7bdd7f97
+		summarizeBy: none
+		sourceColumn: near_expiry_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column near_expiry_value
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 642edbe4-1563-4e4e-92b2-dfa69784624e
+		summarizeBy: none
+		sourceColumn: near_expiry_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column expiring_30d_value
+		dataType: double
+		lineageTag: acc29ffb-6c85-4ea4-8ff0-ca1292f4dcd3
+		summarizeBy: none
+		sourceColumn: expiring_30d_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: 97929e2d-0784-461b-b801-eadaf7583988
+		summarizeBy: none
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_sales
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 99fb2a41-9682-4946-a8bb-72ac165b9591
+		summarizeBy: none
+		sourceColumn: net_sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column hosp_requested_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 33e221cc-6570-4390-a707-4e741fd90170
+		summarizeBy: none
+		sourceColumn: hosp_requested_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column hosp_received_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 8930a8da-f735-442e-bb68-6f32c300966f
+		summarizeBy: none
+		sourceColumn: hosp_received_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column hosp_unfulfilled_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: f4df7345-0c27-4bab-bdc5-46b17f7d0fd5
+		summarizeBy: none
+		sourceColumn: hosp_unfulfilled_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column hosp_stockout_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 474fd6ab-ff29-4aac-80af-105a1d9ee724
+		summarizeBy: none
+		sourceColumn: hosp_stockout_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: eda4507c-0469-4d65-a577-7195a1b5a34b
+		summarizeBy: none
+		sourceColumn: inbound_lines
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_on_time_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c38a977-807c-4e15-b5b3-a8b0f828f1f3
+		summarizeBy: none
+		sourceColumn: inbound_on_time_lines
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_otif_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: 714ddee2-5082-4942-a6b0-f98ac8bcecb5
+		summarizeBy: none
+		sourceColumn: inbound_otif_lines
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: a4ea0d90-2817-41c2-9678-881198c88e36
+		summarizeBy: none
+		sourceColumn: inbound_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_breach_lines
+		dataType: int64
+		formatString: 0
+		lineageTag: cd25214a-ed14-4bfd-b7a3-e9fc0e1117d7
+		summarizeBy: none
+		sourceColumn: inbound_breach_lines
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_breach_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a280a3f-37ef-4d56-b070-d948e25f130d
+		summarizeBy: none
+		sourceColumn: inbound_breach_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_oor_hours
+		dataType: double
+		lineageTag: 61b1e892-9efc-4a8d-b3f4-304a1975e9ee
+		summarizeBy: none
+		sourceColumn: storage_oor_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column exposed_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 970fbf1d-1adb-4e2a-85f8-20e64361208b
+		summarizeBy: none
+		sourceColumn: exposed_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column exposed_value
+		dataType: double
+		formatString: \$#,0
+		lineageTag: fd717db3-fb93-4e7c-ab2d-1d43ba19573a
+		summarizeBy: none
+		sourceColumn: exposed_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_stocked
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ff25db7-5643-406b-9e1f-3988293c1ba2
+		summarizeBy: none
+		sourceColumn: is_stocked
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_outflow
+		dataType: double
+		lineageTag: d35a7355-3895-4527-ad79-5fad7c122faa
+		summarizeBy: none
+		sourceColumn: daily_outflow
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_days
+		dataType: double
+		lineageTag: 1c37c73d-91f3-4424-bf1c-185cd11b51b6
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column reorder_point
+		dataType: double
+		lineageTag: 95ddecbf-a14e-4ce6-bb86-cdf1cbfe1200
+		summarizeBy: none
+		sourceColumn: reorder_point
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_stock
+		dataType: double
+		lineageTag: 5d1c95dd-1c33-48a2-ac78-34e88cfd7ca7
+		summarizeBy: none
+		sourceColumn: target_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_of_cover
+		dataType: double
+		lineageTag: 417394a5-30fd-4f7d-bf0f-19cacc39e368
+		summarizeBy: none
+		sourceColumn: days_of_cover
+
+		annotation SummarizationSetBy = Automatic
+
+	column suggested_order_qty
+		dataType: double
+		lineageTag: 9fdc5dc7-a1dd-4e1f-8afe-f55b70f62d3d
+		summarizeBy: none
+		sourceColumn: suggested_order_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column excess_qty
+		dataType: double
+		lineageTag: a47ef38f-ee21-4770-8238-c2e24926a747
+		summarizeBy: none
+		sourceColumn: excess_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_status
+		dataType: string
+		lineageTag: 35dd0954-74f2-48cf-bad3-b5c81c0d948c
+		summarizeBy: none
+		sourceColumn: stock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column donor_warehouse
+		dataType: string
+		lineageTag: c287bdf2-2e26-45f0-bf78-52172a873827
+		summarizeBy: none
+		sourceColumn: donor_warehouse
+
+		annotation SummarizationSetBy = Automatic
+
+	column donor_spare_qty
+		dataType: double
+		lineageTag: dca1a579-d805-4264-9de8-f7b0fbdd80db
+		summarizeBy: none
+		sourceColumn: donor_spare_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column recommended_action
+		dataType: string
+		lineageTag: 83cab38b-dde5-468f-b913-2fabc5c6c7d2
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_priority
+		dataType: int64
+		formatString: 0
+		lineageTag: 5fa5daa3-8f53-41b4-b90c-032bfa54ad2c
+		summarizeBy: none
+		sourceColumn: action_priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_qty
+		dataType: double
+		lineageTag: 0b8a7ce4-8b79-4825-af66-492b6f72a468
+		summarizeBy: none
+		sourceColumn: action_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_latest_day
+		dataType: int64
+		formatString: 0
+		lineageTag: 01588e81-091c-4aab-bf46-ca5625293710
+		summarizeBy: none
+		sourceColumn: is_latest_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock status' = MID ( fact_inventory_360[stock_status], 3, 50 )
+		dataType: string
+		lineageTag: 384f6cdf-f9a6-42b4-bf85-71957e5af8bd
+		summarizeBy: none
+		sortByColumn: stock_status
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_inventory_360 = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma"),
+				    bi_ent_fact_inventory_360 = Source{[Schema="bi_ent",Item="fact_inventory_360"]}[Data]
+				in
+				    bi_ent_fact_inventory_360
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

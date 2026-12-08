@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-PK
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["fact_inventory_360","dim_date","dim_warehouse","dim_medicine","refresh_info","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_inventory_360
+ref table dim_date
+ref table dim_warehouse
+ref table dim_medicine
+ref table refresh_info
+ref table _Measures
+
+ref cultureInfo en-US

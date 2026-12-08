@@ -1,0 +1,2478 @@
+{
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   }
+  ]
+ },
+ "description": "Phase 4: ONE dashboard for the whole platform \u2013 SLA, master orchestration, every mart pipeline, data quality, conformance, the enterprise build, cross-mart query speed and the real-time simulator",
+ "editable": true,
+ "fiscalYearStartMonth": 0,
+ "graphTooltip": 1,
+ "id": null,
+ "links": [],
+ "preload": false,
+ "refresh": "30s",
+ "schemaVersion": 40,
+ "tags": [
+  "phase4",
+  "enterprise",
+  "observability"
+ ],
+ "templating": {
+  "list": []
+ },
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "timepicker": {},
+ "timezone": "browser",
+ "title": "ENT - Unified Pipeline Observability",
+ "uid": "ent-observability",
+ "version": 1,
+ "weekStart": "",
+ "panels": [
+  {
+   "type": "row",
+   "title": "Service level \u2013 is the enterprise data fresh and on time?",
+   "collapsed": false,
+   "id": 1,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "Enterprise data as of",
+   "description": "Latest day ALL three marts have data for (what Power BI 360 shows)",
+   "id": 2,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 0,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "purple",
+        "value": null
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT to_char(as_of_date, 'DD Mon YYYY') FROM bi_ent.refresh_info",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Last end-to-end time (min)",
+   "description": "From the first new file in a landing folder to Power BI (bi_ent). SLA target 15 minutes.",
+   "id": 3,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 4,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 15
+       }
+      ]
+     },
+     "unit": "m",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT end_to_end_minutes FROM monitoring.ent_sla WHERE end_to_end_minutes IS NOT NULL ORDER BY recorded_at DESC LIMIT 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "SLA met (selected period)",
+   "description": "",
+   "id": 4,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 8,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 95
+       }
+      ]
+     },
+     "unit": "percent",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT 100.0 * COUNT(*) FILTER (WHERE sla_met) / NULLIF(COUNT(*) FILTER (WHERE sla_met IS NOT NULL), 0) FROM monitoring.ent_sla WHERE $__timeFilter(recorded_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Task retries",
+   "description": "Retry policy in action: 3 retries with exponential back-off (30 s, 60 s, 120 s)",
+   "id": 5,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 12,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COUNT(*) FROM monitoring.ent_task_events WHERE event = 'retry' AND $__timeFilter(logged_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Failed tasks",
+   "description": "",
+   "id": 6,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 16,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COUNT(*) FROM monitoring.ent_task_events WHERE event = 'failed' AND $__timeFilter(logged_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Conformance checks passed",
+   "description": "",
+   "id": 7,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 20,
+    "y": 1
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COUNT(*) FILTER (WHERE status = 'pass') || ' / ' || COUNT(*) FROM monitoring.ent_conformance WHERE run_id = (SELECT run_id FROM monitoring.ent_conformance ORDER BY check_id DESC LIMIT 1)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "End-to-end time per master run vs SLA (minutes)",
+   "description": "",
+   "id": 8,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 5
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "m",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "SLA target"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT published_at AS time, end_to_end_minutes AS \"end-to-end\", sla_minutes AS \"SLA target\" FROM monitoring.ent_sla WHERE end_to_end_minutes IS NOT NULL AND $__timeFilter(published_at) ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Mart freshness (latest master run)",
+   "description": "",
+   "id": 9,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 5
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "status"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "pass": {
+            "color": "green",
+            "index": 0
+           },
+           "ok": {
+            "color": "green",
+            "index": 1
+           },
+           "success": {
+            "color": "green",
+            "index": 2
+           },
+           "finished": {
+            "color": "green",
+            "index": 3
+           },
+           "true": {
+            "color": "green",
+            "index": 4
+           },
+           "warn": {
+            "color": "orange",
+            "index": 5
+           },
+           "waiting for pipeline": {
+            "color": "orange",
+            "index": 6
+           },
+           "running": {
+            "color": "blue",
+            "index": 7
+           },
+           "fail": {
+            "color": "red",
+            "index": 8
+           },
+           "failed": {
+            "color": "red",
+            "index": 9
+           },
+           "false": {
+            "color": "red",
+            "index": 10
+           },
+           "stopped": {
+            "color": "orange",
+            "index": 11
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT DISTINCT ON (mart) upper(mart) AS mart, data_up_to AS \"data up to\", last_loaded_at AS \"last load / publish\", minutes_since_load AS \"minutes ago\", files_waiting AS \"files waiting\", fact_rows AS \"fact rows\", size_mb AS \"file MB\", status FROM monitoring.ent_mart_health ORDER BY mart, checked_at DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Orchestration \u2013 master DAG and the three mart pipelines (Airflow metadata)",
+   "collapsed": false,
+   "id": 10,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 13
+   },
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "Run duration per DAG (seconds)",
+   "description": "",
+   "id": 11,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "airflow-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 14
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "airflow-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT start_date AS time, dag_id AS metric, EXTRACT(EPOCH FROM end_date - start_date) AS value FROM dag_run WHERE dag_id IN ('enterprise_master', 'sdi_pipeline', 'ier_pipeline', 'tcc_pipeline') AND end_date IS NOT NULL AND $__timeFilter(start_date) ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "DAG runs by state (selected period)",
+   "description": "",
+   "id": 12,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "airflow-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 14
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "normal",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "airflow-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT dag_id, COUNT(*) FILTER (WHERE state = 'success') AS success, COUNT(*) FILTER (WHERE state = 'failed') AS failed, COUNT(*) FILTER (WHERE state IN ('running', 'queued')) AS running FROM dag_run WHERE (dag_id LIKE 'enterprise%' OR dag_id LIKE '%pipeline') AND $__timeFilter(start_date) GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Master DAG: average task time (seconds)",
+   "description": "",
+   "id": 13,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "airflow-pg"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 22
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "airflow-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT task_id, ROUND(AVG(duration)::numeric, 1) AS seconds FROM task_instance WHERE dag_id = 'enterprise_master' AND state = 'success' AND $__timeFilter(start_date) GROUP BY 1 ORDER BY 2 DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Retries, failures and SLA misses",
+   "description": "",
+   "id": 14,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 22
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT logged_at AS time, task_id, event, try_number AS try, message FROM monitoring.ent_task_events WHERE event <> 'success' AND $__timeFilter(logged_at) UNION ALL SELECT recorded_at, task_id, 'SLA miss', NULL, 'did not finish within ' || sla_minutes || ' min' FROM monitoring.ent_sla_misses WHERE $__timeFilter(recorded_at) ORDER BY 1 DESC LIMIT 50",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Data flow \u2013 ingestion and quality across SDI, IER and TCC",
+   "collapsed": false,
+   "id": 15,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 31
+   },
+   "panels": []
+  },
+  {
+   "type": "timeseries",
+   "title": "Rows loaded per mart (all pipelines)",
+   "description": "",
+   "id": 16,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 32
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 60,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT $__timeGroupAlias(loaded_at, '5m'), CASE WHEN staging_table LIKE 'ier%' THEN 'IER' WHEN staging_table LIKE 'tcc%' THEN 'TCC' ELSE 'SDI' END AS metric, SUM(rows_loaded) AS value FROM monitoring.etl_batches WHERE status = 'loaded' AND $__timeFilter(loaded_at) GROUP BY 1, 2 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Rows rejected by data-quality rules, per mart",
+   "description": "",
+   "id": 17,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 12,
+    "y": 32
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT mart, SUM(failed_rows) AS rejected FROM (SELECT 'SDI' AS mart, failed_rows, checked_at FROM monitoring.dq_log UNION ALL SELECT 'IER', failed_rows, checked_at FROM monitoring.ier_dq_log UNION ALL SELECT 'TCC', failed_rows, checked_at FROM monitoring.tcc_dq_log) x WHERE $__timeFilter(checked_at) GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Conformance checks (latest master run)",
+   "description": "",
+   "id": 18,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 18,
+    "y": 32
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "status"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "pass": {
+            "color": "green",
+            "index": 0
+           },
+           "ok": {
+            "color": "green",
+            "index": 1
+           },
+           "success": {
+            "color": "green",
+            "index": 2
+           },
+           "finished": {
+            "color": "green",
+            "index": 3
+           },
+           "true": {
+            "color": "green",
+            "index": 4
+           },
+           "warn": {
+            "color": "orange",
+            "index": 5
+           },
+           "waiting for pipeline": {
+            "color": "orange",
+            "index": 6
+           },
+           "running": {
+            "color": "blue",
+            "index": 7
+           },
+           "fail": {
+            "color": "red",
+            "index": 8
+           },
+           "failed": {
+            "color": "red",
+            "index": 9
+           },
+           "false": {
+            "color": "red",
+            "index": 10
+           },
+           "stopped": {
+            "color": "orange",
+            "index": 11
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT check_name AS \"check\", mart, bad_rows AS \"bad rows\", status FROM monitoring.ent_conformance WHERE run_id = (SELECT run_id FROM monitoring.ent_conformance ORDER BY check_id DESC LIMIT 1) ORDER BY check_id",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Enterprise build \u2013 constellation tables and cross-mart queries",
+   "collapsed": false,
+   "id": 19,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 40
+   },
+   "panels": []
+  },
+  {
+   "type": "barchart",
+   "title": "Enterprise build steps: average time (seconds)",
+   "description": "",
+   "id": 20,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 41
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT step, ROUND(AVG(duration_ms) / 1000, 2) AS seconds FROM (SELECT DISTINCT run_id, step, duration_ms FROM monitoring.ent_build_log WHERE status = 'success' AND $__timeFilter(logged_at)) x GROUP BY 1 ORDER BY 2 DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Constellation tables (latest build)",
+   "description": "",
+   "id": 21,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 41
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT DISTINCT ON (table_name) table_name AS \"table\", step, rows_out AS \"rows\", logged_at AS built FROM monitoring.ent_build_log WHERE status = 'success' AND table_name <> '-' ORDER BY table_name, logged_at DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Cross-mart queries: raw (3 mart files) vs optimised (median ms)",
+   "description": "",
+   "id": 22,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 41
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT split_part(query_name, ' ', 1) AS query, percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FILTER (WHERE variant = 'raw') AS raw, percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_ms) FILTER (WHERE variant = 'optimised') AS optimised FROM monitoring.ent_query_log WHERE status = 'success' AND variant IN ('raw', 'optimised') AND $__timeFilter(started_at) GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Real-time simulator \u2013 5 producer threads",
+   "collapsed": false,
+   "id": 23,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 49
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "Simulator",
+   "description": "",
+   "id": 24,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 50
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT status || ' \u00b7 refresh ' || refresh || ' \u00b7 week ' || ticks_done || '/' || ticks_planned FROM monitoring.ent_simulator_runs ORDER BY started_at DESC LIMIT 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Rows streamed (selected period)",
+   "description": "",
+   "id": 25,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 54
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "purple",
+        "value": null
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COALESCE(SUM(rows_written), 0) FROM monitoring.ent_simulator_log WHERE $__timeFilter(written_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Rows written per thread per minute",
+   "description": "",
+   "id": 26,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 10,
+    "x": 6,
+    "y": 50
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 60,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT $__timeGroupAlias(written_at, '1m'), thread_name AS metric, SUM(rows_written) AS value FROM monitoring.ent_simulator_log WHERE $__timeFilter(written_at) GROUP BY 1, 2 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Simulator runs",
+   "description": "",
+   "id": 27,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 50
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "status"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "pass": {
+            "color": "green",
+            "index": 0
+           },
+           "ok": {
+            "color": "green",
+            "index": 1
+           },
+           "success": {
+            "color": "green",
+            "index": 2
+           },
+           "finished": {
+            "color": "green",
+            "index": 3
+           },
+           "true": {
+            "color": "green",
+            "index": 4
+           },
+           "warn": {
+            "color": "orange",
+            "index": 5
+           },
+           "waiting for pipeline": {
+            "color": "orange",
+            "index": 6
+           },
+           "running": {
+            "color": "blue",
+            "index": 7
+           },
+           "fail": {
+            "color": "red",
+            "index": 8
+           },
+           "failed": {
+            "color": "red",
+            "index": 9
+           },
+           "false": {
+            "color": "red",
+            "index": 10
+           },
+           "stopped": {
+            "color": "orange",
+            "index": 11
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT sim_run_id AS run, refresh, months, ticks_done || '/' || ticks_planned AS weeks, tick_seconds AS \"s per week\", threads, status, started_at, finished_at FROM monitoring.ent_simulator_runs ORDER BY started_at DESC LIMIT 10",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Last files dropped into the landing folders",
+   "description": "",
+   "id": 28,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 16,
+    "x": 0,
+    "y": 58
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT written_at, thread_name AS thread, target_mart AS mart, file_name, rows_written AS \"rows\", sim_from AS \"simulated from\", sim_to AS \"to\" FROM monitoring.ent_simulator_log ORDER BY log_id DESC LIMIT 30",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Power BI 'Accept action' button (monitoring.ent_actions)",
+   "description": "",
+   "id": 29,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 58
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT created_at, warehouse_id AS warehouse, med_name AS medicine, action, quantity, status FROM monitoring.ent_actions ORDER BY action_id DESC LIMIT 20",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Pipeline pillars across all marts \u2013 batch \u00b7 stream \u00b7 storage \u00b7 query",
+   "collapsed": false,
+   "id": 30,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 66
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "Batch success rate (all marts)",
+   "description": "",
+   "id": 31,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 0,
+    "y": 67
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 99
+       }
+      ]
+     },
+     "unit": "percent",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT 100.0 * COUNT(*) FILTER (WHERE status = 'success') / NULLIF(COUNT(*), 0) FROM (SELECT 'SDI' AS mart, * FROM monitoring.batch_ingestion_log UNION ALL SELECT 'IER', * FROM monitoring.ier_batch_ingestion_log UNION ALL SELECT 'TCC', * FROM monitoring.tcc_batch_ingestion_log) b WHERE $__timeFilter(started_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Stream events loaded (all marts)",
+   "description": "",
+   "id": 32,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 6,
+    "y": 67
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "purple",
+        "value": null
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COALESCE(SUM(events_loaded), 0) FROM (SELECT 'SDI' AS mart, inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.stream_ingestion_log UNION ALL SELECT 'IER', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.ier_stream_ingestion_log UNION ALL SELECT 'TCC', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.tcc_stream_ingestion_log) s WHERE $__timeFilter(inserted_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Malformed / dropped stream records",
+   "description": "",
+   "id": 33,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 12,
+    "y": 67
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT COALESCE(SUM(malformed_count), 0) FROM (SELECT 'SDI' AS mart, inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.stream_ingestion_log UNION ALL SELECT 'IER', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.ier_stream_ingestion_log UNION ALL SELECT 'TCC', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.tcc_stream_ingestion_log) s WHERE $__timeFilter(inserted_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Query error rate (all marts)",
+   "description": "",
+   "id": 34,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 6,
+    "x": 18,
+    "y": 67
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "unit": "percent",
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT 100.0 * COUNT(*) FILTER (WHERE status <> 'success') / NULLIF(COUNT(*), 0) FROM (SELECT 'SDI' AS mart, started_at, duration_ms, status, variant FROM monitoring.query_log UNION ALL SELECT 'IER', started_at, duration_ms, status, variant FROM monitoring.ier_query_log UNION ALL SELECT 'TCC', started_at, duration_ms, status, variant FROM monitoring.tcc_query_log UNION ALL SELECT 'ENT', started_at, duration_ms, status, variant FROM monitoring.ent_query_log) q WHERE $__timeFilter(started_at)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Batch load duration per source file (seconds, average)",
+   "description": "",
+   "id": 35,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 71
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT mart || ' \u00b7 ' || split_part(split_part(file_name, '.', 1), '_sim', 1) AS file, ROUND(AVG(duration_sec), 2) AS seconds FROM (SELECT 'SDI' AS mart, * FROM monitoring.batch_ingestion_log UNION ALL SELECT 'IER', * FROM monitoring.ier_batch_ingestion_log UNION ALL SELECT 'TCC', * FROM monitoring.tcc_batch_ingestion_log) b WHERE status = 'success' AND $__timeFilter(started_at) GROUP BY 1 ORDER BY 2 DESC LIMIT 15",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Stream throughput per mart (events per second)",
+   "description": "",
+   "id": 36,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 71
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT $__timeGroupAlias(inserted_at, '1m'), mart AS metric, AVG(throughput_eps) AS value FROM (SELECT 'SDI' AS mart, inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.stream_ingestion_log UNION ALL SELECT 'IER', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.ier_stream_ingestion_log UNION ALL SELECT 'TCC', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.tcc_stream_ingestion_log) s WHERE $__timeFilter(inserted_at) GROUP BY 1, 2 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Stream end-to-end latency per mart (seconds: event time -> database insert)",
+   "description": "",
+   "id": 37,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 80
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "pointSize": 6,
+      "showPoints": "always",
+      "spanNulls": true,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT $__timeGroupAlias(inserted_at, '1m'), mart AS metric, AVG(latency_sec) AS value FROM (SELECT 'SDI' AS mart, inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.stream_ingestion_log UNION ALL SELECT 'IER', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.ier_stream_ingestion_log UNION ALL SELECT 'TCC', inserted_at, events_loaded, malformed_count, latency_sec, throughput_eps FROM monitoring.tcc_stream_ingestion_log) s WHERE $__timeFilter(inserted_at) GROUP BY 1, 2 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Analytical queries per mart (selected period) \u2013 with failures",
+   "description": "",
+   "id": 38,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 12,
+    "y": 80
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "normal",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT mart, COUNT(*) FILTER (WHERE status = 'success') AS success, COUNT(*) FILTER (WHERE status <> 'success') AS failed FROM (SELECT 'SDI' AS mart, started_at, duration_ms, status, variant FROM monitoring.query_log UNION ALL SELECT 'IER', started_at, duration_ms, status, variant FROM monitoring.ier_query_log UNION ALL SELECT 'TCC', started_at, duration_ms, status, variant FROM monitoring.tcc_query_log UNION ALL SELECT 'ENT', started_at, duration_ms, status, variant FROM monitoring.ent_query_log) q WHERE $__timeFilter(started_at) GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Average query time per mart (ms)",
+   "description": "",
+   "id": 39,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 18,
+    "y": 80
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT mart, ROUND(AVG(duration_ms), 1) AS ms FROM (SELECT 'SDI' AS mart, started_at, duration_ms, status, variant FROM monitoring.query_log UNION ALL SELECT 'IER', started_at, duration_ms, status, variant FROM monitoring.ier_query_log UNION ALL SELECT 'TCC', started_at, duration_ms, status, variant FROM monitoring.tcc_query_log UNION ALL SELECT 'ENT', started_at, duration_ms, status, variant FROM monitoring.ent_query_log) q WHERE status = 'success' AND $__timeFilter(started_at) GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Storage: rows in the data marts by source domain (latest)",
+   "description": "",
+   "id": 40,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 88
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "auto",
+    "stacking": "normal",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT source_domain AS domain, SUM(row_count) FILTER (WHERE mart = 'SDI') AS \"SDI\", SUM(row_count) FILTER (WHERE mart = 'IER') AS \"IER\", SUM(row_count) FILTER (WHERE mart = 'TCC') AS \"TCC\" FROM (SELECT 'SDI' AS mart, * FROM monitoring.storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.storage_log) UNION ALL SELECT 'IER', * FROM monitoring.ier_storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.ier_storage_log) UNION ALL SELECT 'TCC', * FROM monitoring.tcc_storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.tcc_storage_log)) st WHERE layer LIKE 'mart%' AND source_domain NOT IN ('All', 'Summary') AND row_count IS NOT NULL GROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "barchart",
+   "title": "Storage footprint per file (MB, latest)",
+   "description": "",
+   "id": 41,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 12,
+    "y": 88
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "decmbytes",
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 1
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "auto",
+    "showValue": "auto",
+    "stacking": "none",
+    "xTickLabelRotation": 0,
+    "barWidth": 0.7,
+    "groupWidth": 0.7,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT DISTINCT ON (mart) upper(mart) || ' DuckDB' AS file, size_mb AS mb FROM monitoring.ent_mart_health WHERE size_mb IS NOT NULL ORDER BY mart, checked_at DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Date coverage per fact (latest)",
+   "description": "",
+   "id": 42,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "pharma-pg"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 6,
+    "x": 18,
+    "y": 88
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   },
+   "pluginVersion": "11.3.0",
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "pharma-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT mart, table_name AS fact, min_date AS \"from\", max_date AS \"to\", max_date - min_date AS days FROM (SELECT 'SDI' AS mart, * FROM monitoring.storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.storage_log) UNION ALL SELECT 'IER', * FROM monitoring.ier_storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.ier_storage_log) UNION ALL SELECT 'TCC', * FROM monitoring.tcc_storage_log WHERE captured_at = (SELECT MAX(captured_at) FROM monitoring.tcc_storage_log)) st WHERE min_date IS NOT NULL AND table_name LIKE 'fact%' ORDER BY 1, 2",
+     "refId": "A"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,274 @@
+table dim_date
+	lineageTag: 951ce593-7167-477e-8b7c-ac9558512ce8
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 027f14e9-5a6e-4c9a-b11f-61b49478a0aa
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: a2874d46-2a6f-470f-a03d-d4e5dd6d0ec6
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 6192ffd9-ff3e-40ef-ba20-0ca4bf11e38c
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 7b509422-368e-47c1-90be-fe16044718c4
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_short
+		dataType: string
+		lineageTag: 0d6cf537-e211-4ac6-a380-527b892b052a
+		summarizeBy: none
+		sourceColumn: day_short
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 366c5616-9df2-4aad-94f3-8120fd000ca0
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: string
+		lineageTag: a2f51ddd-a744-421b-b820-c54cd8d67b6c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_working_day
+		dataType: string
+		lineageTag: 3dbce206-c4c1-427a-9385-28f2486c18ba
+		summarizeBy: none
+		sourceColumn: is_working_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday
+		dataType: string
+		lineageTag: c75d2c58-60ab-4ff0-aa9d-529edee7ac67
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column holiday_name
+		dataType: string
+		lineageTag: d561e629-b392-4261-a68c-089a32878e28
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 207bcaa6-bdf3-4bad-8726-dfcc1ab2da76
+		summarizeBy: none
+		sourceColumn: iso_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ecf67815-4154-411c-83c2-73510939bac6
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9343cb2f-2f42-481b-bf05-0fc5b0dcbc25
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: 1862c331-b506-4ed4-b3d5-a2273e414a51
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: d8d0bbb0-376e-4e11-9a46-60f69f51bcd7
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_no
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short
+		dataType: string
+		lineageTag: a72fac22-1d4d-4b5e-a290-55b5bcf483f4
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_no
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ff57d1a-ccef-4cf6-a24c-717f3f06cd82
+		summarizeBy: none
+		sourceColumn: month_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_seq
+		dataType: int64
+		formatString: 0
+		lineageTag: fe399350-daac-46d4-ad1a-6076d25d0022
+		summarizeBy: none
+		sourceColumn: month_seq
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: 94fc664f-6792-4fc9-8bee-e68f53954f77
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label
+		dataType: string
+		lineageTag: a4d9accf-cdd8-48e6-9565-50ff5ebe7edc
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column half
+		dataType: string
+		lineageTag: a8c4627c-58c7-43bf-b62e-a14659f7a419
+		summarizeBy: none
+		sourceColumn: half
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 58abc598-af88-4320-81f6-1db13a4ddb8e
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_month_end
+		dataType: string
+		lineageTag: 9f0febaa-059e-44c5-8408-de3330857001
+		summarizeBy: none
+		sourceColumn: is_month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_christmas_month
+		dataType: string
+		lineageTag: 4b67e630-61c1-4da7-9978-2ee9015b36fc
+		summarizeBy: none
+		sourceColumn: is_christmas_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_thanksgiving_month
+		dataType: string
+		lineageTag: 672520b6-139f-4583-b827-b2c5b6d71f29
+		summarizeBy: none
+		sourceColumn: is_thanksgiving_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday_season
+		dataType: string
+		lineageTag: e6c707a6-df7d-4714-af10-71dc4b666d89
+		summarizeBy: none
+		sourceColumn: is_holiday_season
+
+		annotation SummarizationSetBy = Automatic
+
+	column season
+		dataType: string
+		lineageTag: ed0dde59-1050-4ab5-9f1a-62f8d877d42f
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column flu_season_flag
+		dataType: string
+		lineageTag: ddca88d6-93a2-4a8d-8ef5-3ee18bb8143c
+		summarizeBy: none
+		sourceColumn: flu_season_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column allergy_season_flag
+		dataType: string
+		lineageTag: ebf6edcc-69d0-4579-9e06-c4d4afae71e0
+		summarizeBy: none
+		sourceColumn: allergy_season_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma"),
+				    bi_ent_dim_date = Source{[Schema="bi_ent",Item="dim_date"]}[Data]
+				in
+				    bi_ent_dim_date
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

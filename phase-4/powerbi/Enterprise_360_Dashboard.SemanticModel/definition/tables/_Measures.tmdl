@@ -1,0 +1,349 @@
+table _Measures
+	lineageTag: 5ecb92ee-2460-46eb-9493-fa533c2a8f75
+
+	measure 'Last Day' = MAX ( dim_date[date] )
+		formatString: d mmm yyyy
+		lineageTag: 2545fbcf-fb70-433f-be07-57ece45716f8
+
+	measure 'Data As Of' = IF ( ISBLANK ( MAX ( refresh_info[as_of_date] ) ), "No data yet", "data up to " & FORMAT ( MAX ( refresh_info[as_of_date] ), "d mmm yyyy" ) )
+		lineageTag: 6a255f38-6a52-4ee8-894a-efcc517ae29c
+
+	measure 'Refreshed At' = FORMAT ( MAX ( refresh_info[published_at] ) + TIME ( 5, 0, 0 ), "d mmm yyyy, hh:mm" ) & " PKT"
+		lineageTag: a81be9f2-e590-422c-8e08-bdc63ecd8036
+
+	measure 'Page Subtitle' = "Stock status on " & FORMAT ( [Last Day], "d mmm yyyy" ) & " (last selected day)  ·  sales, deliveries and sensors for the whole period  ·  " & [Data As Of] & "  ·  refreshed " & [Refreshed At]
+		lineageTag: eb456431-ca18-4058-bfba-e4f9ec16dab4
+
+	measure 'Action Subtitle' = "What to do on " & FORMAT ( [Last Day], "d mmm yyyy" ) & "  ·  click one row, then press the button  ·  " & [Data As Of]
+		lineageTag: 09d2e0be-1672-4c22-b14b-91c9383496a5
+
+	measure 'Neutral Colour' = "#5E4B85"
+		lineageTag: 6fe0d5c2-9a7e-4033-a1be-4fad086f2c9a
+
+	measure 'Stock on Hand' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[closing_qty] ), dim_date[date] = d )
+			
+			```
+		formatString: #,0
+		lineageTag: ef159b66-f669-4215-b4d7-6367e55cdba2
+
+	measure 'Stock Value' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[closing_value] ), dim_date[date] = d )
+			
+			```
+		formatString: \$#,0
+		lineageTag: 8a78aceb-b0b1-4f77-bc79-e1dfabef722e
+
+	measure 'Daily Outflow' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[daily_outflow] ), dim_date[date] = d )
+			
+			```
+		formatString: #,0
+		lineageTag: b452b289-3f1c-4e3c-902b-f11f0fdfb2a1
+
+	measure 'Days of Cover' = DIVIDE ( [Stock on Hand], [Daily Outflow] )
+		formatString: 0
+		lineageTag: 4945cf88-9213-408a-a31b-1f92b746a6c5
+
+	measure 'Stock Text' = IF ( ISBLANK ( [Stock on Hand] ), "", FORMAT ( [Stock on Hand], "#,0" ) & " packs  ·  " & FORMAT ( [Days of Cover], "0" ) & " days of cover" )
+		lineageTag: aefad242-e40a-4364-9fbb-e6df76ec1682
+
+	measure 'Near-Expiry Value' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[near_expiry_value] ), dim_date[date] = d )
+			
+			```
+		formatString: \$#,0
+		lineageTag: ad457a58-122b-465a-940c-7121cd22d253
+
+	measure 'Medicines Stocked' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[is_stocked] = 1 )
+			
+			```
+		formatString: #,0
+		lineageTag: 2a14a7ad-5b16-4609-aa37-37bbc069eeea
+
+	measure 'Medicines to Reorder' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[stock_status] IN { "1 Out of stock", "2 Reorder now" } )
+			
+			```
+		formatString: #,0
+		lineageTag: bc5eecf9-86e1-481c-92d0-b44cff380231
+
+	measure 'Out of Stock' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[stock_status] = "1 Out of stock" )
+			
+			```
+		formatString: #,0
+		lineageTag: 0232428e-ff21-40f3-a47d-ddf504a2196b
+
+	measure 'Packs to Order' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[suggested_order_qty] ), dim_date[date] = d, fact_inventory_360[stock_status] IN { "1 Out of stock", "2 Reorder now" } )
+			
+			```
+		formatString: #,0
+		lineageTag: b32c5509-7284-4e4c-b6dd-7313959dbac8
+
+	measure 'Reorder Fraction' = IF ( [Medicines Stocked] > 0, FORMAT ( [Medicines to Reorder] + 0, "#,0" ) & " / " & FORMAT ( [Medicines Stocked], "#,0" ) )
+		lineageTag: 13fbd57b-d635-4e1b-9526-713b436cd372
+
+	measure 'Reorder Text' = FORMAT ( [Out of Stock] + 0, "#,0" ) & " out of stock  ·  " & FORMAT ( [Packs to Order] + 0, "#,0" ) & " packs to order"
+		lineageTag: 9e96cfb6-c149-4b13-a0a7-8135a95a7111
+
+	measure 'Reorder Colour' = IF ( [Medicines to Reorder] + 0 = 0, "#1E8449", "#C0392B" )
+		lineageTag: a8066e9b-23b0-4824-bd11-c25022147448
+
+	measure 'Pharmacy Units Sold' = SUM ( fact_inventory_360[units_sold] )
+		formatString: #,0
+		lineageTag: 050dbac5-5cbb-42ea-8c03-4dddfe290665
+
+	measure 'Hospital Requested' = SUM ( fact_inventory_360[hosp_requested_qty] )
+		formatString: #,0
+		lineageTag: 8808e249-d81c-4885-ae02-a4ac318949b8
+
+	measure 'Hospital Unfulfilled' = SUM ( fact_inventory_360[hosp_unfulfilled_qty] )
+		formatString: #,0
+		lineageTag: 9a8eb882-28d2-4714-912a-c3e000681f6c
+
+	measure Demand = [Pharmacy Units Sold] + [Hospital Requested]
+		formatString: #,0
+		lineageTag: 749b9fad-baec-4150-8426-cdde9fe0d92c
+
+	measure 'Received Packs' = SUM ( fact_inventory_360[received_qty] )
+		formatString: #,0
+		lineageTag: b52e8add-3d6b-427a-86ce-afb96cfb9fd1
+
+	measure 'Shipped Out' = SUM ( fact_inventory_360[outflow_qty] )
+		formatString: #,0
+		lineageTag: 9b9427d8-97b4-4ca8-ba1a-d48303c2f082
+
+	measure 'Hospital Fill Rate' = IF ( [Hospital Requested] > 0, 1 - DIVIDE ( [Hospital Unfulfilled], [Hospital Requested] ) )
+		formatString: 0.00%
+		lineageTag: ff0d8448-a128-4df1-89e3-df94a09150e1
+
+	measure 'Fill Rate Text' = IF ( [Hospital Requested] > 0, FORMAT ( [Hospital Unfulfilled] + 0, "#,0" ) & " packs hospitals could not get  ·  " & FORMAT ( SUM ( fact_inventory_360[hosp_stockout_days] ) + 0, "#,0" ) & " stock-out days", "" )
+		lineageTag: 62e90744-d5d9-4b07-82d6-2850338bd60d
+
+	measure 'Fill Rate Colour' = IF ( ISBLANK ( [Hospital Fill Rate] ) || [Hospital Fill Rate] >= 0.995, "#1E8449", "#C0392B" )
+		lineageTag: 6912fc87-2cb2-4700-afba-05ae73276c50
+
+	measure 'Inbound Lines' = SUM ( fact_inventory_360[inbound_lines] )
+		formatString: #,0
+		lineageTag: 92acb03b-2631-4d18-b452-de542e01925d
+
+	measure 'Inbound OTIF %' = DIVIDE ( SUM ( fact_inventory_360[inbound_otif_lines] ), [Inbound Lines] )
+		formatString: 0.0%
+		lineageTag: c6982e55-5889-44e0-a11b-9bcd9f2b8bb9
+
+	measure 'OTIF Fraction' = IF ( [Inbound Lines] > 0, FORMAT ( SUM ( fact_inventory_360[inbound_otif_lines] ) + 0, "#,0" ) & " / " & FORMAT ( [Inbound Lines], "#,0" ) )
+		lineageTag: ad2e2f7d-193a-4f56-af04-be44ab2d4f39
+
+	measure 'Breach Deliveries' = SUM ( fact_inventory_360[inbound_breach_lines] ) + 0
+		formatString: #,0
+		lineageTag: e8171c8e-a603-4d43-bc99-2bd268f071ff
+
+	measure 'OTIF Text' = IF ( [Inbound Lines] > 0, FORMAT ( [Breach Deliveries], "#,0" ) & " deliveries had a temperature breach or knock on the road", "" )
+		lineageTag: 402870e2-1dde-4f90-8b4d-515d7945683b
+
+	measure 'OTIF Colour' = IF ( ISBLANK ( [Inbound OTIF %] ) || [Inbound OTIF %] >= 0.95, "#1E8449", "#C0392B" )
+		lineageTag: d538fbed-007c-4ec5-9fd6-860bb9ecb426
+
+	measure 'Room Hours Out of Range' = SUMX ( SUMMARIZE ( fact_inventory_360, fact_inventory_360[date_key], fact_inventory_360[warehouse_key], fact_inventory_360[storage_key] ), CALCULATE ( MAX ( fact_inventory_360[storage_oor_hours] ) ) )
+		formatString: #,0
+		lineageTag: 9e7feb7d-a603-432a-939f-ccc3c70e4be8
+
+	measure 'Value Exposed' = SUM ( fact_inventory_360[exposed_value] )
+		formatString: \$#,0
+		lineageTag: 5fb836cf-c301-4adf-970e-cf6b71e4fbcf
+
+	measure 'Excursion Days' = COUNTROWS ( SUMMARIZE ( FILTER ( fact_inventory_360, fact_inventory_360[storage_oor_hours] > 0 ), fact_inventory_360[date_key], fact_inventory_360[warehouse_key], fact_inventory_360[storage_key] ) ) + 0
+		formatString: #,0
+		lineageTag: 5d076640-a5a7-4f23-af4a-8f18bdb77388
+
+	measure 'Value at Risk per Excursion' = DIVIDE ( [Value Exposed], [Excursion Days] )
+		formatString: \$#,0
+		lineageTag: 85628a6d-e8e6-4751-967a-69f109148c15
+
+	measure 'Reorder Level Days' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( DIVIDE ( SUM ( fact_inventory_360[reorder_point] ), SUM ( fact_inventory_360[daily_outflow] ) ), dim_date[date] = d, fact_inventory_360[is_stocked] = 1 )
+			
+			```
+		formatString: 0
+		lineageTag: d8b1db1e-9b68-4fa7-a96c-060696b9f929
+
+	measure Actions = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[action_priority] < 9 )
+			
+			```
+		formatString: #,0
+		lineageTag: 5144f206-e13d-47aa-9aa4-bd812d779919
+
+	measure 'High-Priority Actions' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[action_priority] = 1 )
+			
+			```
+		formatString: #,0
+		lineageTag: 9d30fff9-e581-4cae-abd0-26f595a2d2a4
+
+	measure 'Quality Checks' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, LEFT ( fact_inventory_360[recommended_action], 7 ) = "Quality" )
+			
+			```
+		formatString: #,0
+		lineageTag: 22fa19c8-9547-4eb7-9c28-cc56664b1bbc
+
+	measure 'High Priority Text' = FORMAT ( [Out of Stock] + 0, "#,0" ) & " out of stock  ·  " & FORMAT ( [Quality Checks] + 0, "#,0" ) & " quality checks"
+		lineageTag: 6802b19b-3371-417b-a1d2-7bd12c998c7c
+
+	measure 'High Priority Colour' = IF ( [High-Priority Actions] + 0 = 0, "#1E8449", "#C0392B" )
+		lineageTag: 019e5b0a-513b-4603-ba7e-0309bc699bc2
+
+	measure 'Action Qty' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[action_qty] ), dim_date[date] = d, fact_inventory_360[action_priority] < 9 )
+			
+			```
+		formatString: #,0
+		lineageTag: 127d1855-4eef-419a-a78c-b59f1dc8af3f
+
+	measure 'Packs to Order from Plant' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[action_qty] ), dim_date[date] = d, fact_inventory_360[recommended_action] = "Order from plant" )
+			
+			```
+		formatString: #,0
+		lineageTag: 32402a25-fa71-4b30-8ab5-6303f3eeae09
+
+	measure 'Order Lines' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[recommended_action] = "Order from plant" )
+			
+			```
+		formatString: #,0
+		lineageTag: d50e367e-219f-4327-b188-4bced67affdd
+
+	measure 'Order Text' = FORMAT ( [Order Lines] + 0, "#,0" ) & " medicines to order from the plants"
+		lineageTag: b0be30ef-d526-49dc-8780-4dcaa45bd44e
+
+	measure 'Packs to Transfer' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[action_qty] ), dim_date[date] = d, LEFT ( fact_inventory_360[recommended_action], 8 ) = "Transfer" )
+			
+			```
+		formatString: #,0
+		lineageTag: c35dfd5a-129a-4fcc-ae99-6e1a0e9e3828
+
+	measure 'Transfer Lines' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, LEFT ( fact_inventory_360[recommended_action], 8 ) = "Transfer" )
+			
+			```
+		formatString: #,0
+		lineageTag: cfcb89fc-bf8f-471f-a626-98b9253e15dc
+
+	measure 'Transfer Text' = FORMAT ( [Transfer Lines] + 0, "#,0" ) & " transfers between warehouses instead of new orders"
+		lineageTag: b977a73f-52fa-47e1-897b-df50b55cbbc2
+
+	measure 'Overstock Value' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SUM ( fact_inventory_360[closing_value] ), dim_date[date] = d, fact_inventory_360[stock_status] = "4 Overstock" )
+			
+			```
+		formatString: \$#,0
+		lineageTag: d901272c-5291-46f8-ba0e-30ff6c4ecd64
+
+	measure 'Overstock Items' = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( COUNTROWS ( fact_inventory_360 ), dim_date[date] = d, fact_inventory_360[stock_status] = "4 Overstock" )
+			
+			```
+		formatString: #,0
+		lineageTag: 2d0ba98b-9270-4856-98df-c20c4618dc73
+
+	measure 'Overstock Text' = FORMAT ( [Overstock Items] + 0, "#,0" ) & " medicines with more than 180 days of cover – pause orders"
+		lineageTag: 2ad8b389-b506-4411-a070-2f1aba5b5e9b
+
+	measure Priority = ```
+			
+			VAR d = MAX ( dim_date[date] )
+			RETURN CALCULATE ( SWITCH ( MIN ( fact_inventory_360[action_priority] ), 1, "1 High", 2, "2 Medium", 3, "3 Low" ), dim_date[date] = d, fact_inventory_360[action_priority] < 9 )
+			
+			```
+		lineageTag: 7d359555-611e-4f85-b899-2c93df5edb2a
+
+	measure 'Accept Button Label' = ```
+			
+			IF (
+			    HASONEVALUE ( dim_warehouse[warehouse_id] ) && HASONEVALUE ( dim_medicine[gtin14] ) && HASONEVALUE ( fact_inventory_360[recommended_action] ) && NOT ISBLANK ( [Action Qty] ),
+			    "Accept: " & SELECTEDVALUE ( fact_inventory_360[recommended_action] ) & " – " & FORMAT ( [Action Qty], "#,0" ) & " packs of "
+			        & SELECTEDVALUE ( dim_medicine[med_name] ) & " for " & SELECTEDVALUE ( dim_warehouse[warehouse_short] ),
+			    "Select one row in the action list, then accept the recommendation"
+			)
+			
+			```
+		lineageTag: 21bb79df-18bd-424d-836a-eec1a95b0bbc
+
+	measure 'Accept URL' = ```
+			
+			VAR base = "http://localhost:8000/actions/ent/act"
+			VAR d = MAX ( dim_date[date] )
+			RETURN
+			IF (
+			    HASONEVALUE ( dim_warehouse[warehouse_id] ) && HASONEVALUE ( dim_medicine[gtin14] ) && HASONEVALUE ( fact_inventory_360[recommended_action] ) && NOT ISBLANK ( [Action Qty] ),
+			    base
+			        & "?warehouse_id=" & SELECTEDVALUE ( dim_warehouse[warehouse_id] )
+			        & "&warehouse=" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_warehouse[warehouse_short] ), " ", "%20" ), "–", "-" ), "&", "%26" )
+			        & "&gtin14=" & SELECTEDVALUE ( dim_medicine[gtin14] )
+			        & "&medicine=" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_medicine[med_name] ), " ", "%20" ), "–", "-" ), "&", "%26" )
+			        & "&status=" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( fact_inventory_360[Stock status] ), " ", "%20" ), "–", "-" ), "&", "%26" )
+			        & "&action=" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( fact_inventory_360[recommended_action] ), " ", "%20" ), "–", "-" ), "&", "%26" )
+			        & "&qty=" & FORMAT ( [Action Qty], "0" )
+			        & "&from_warehouse=" & CALCULATE ( SELECTEDVALUE ( fact_inventory_360[donor_warehouse] ), dim_date[date] = d )
+			        & "&as_of=" & FORMAT ( [Last Day], "yyyy-mm-dd" ),
+			    base
+			)
+			
+			```
+		lineageTag: 1eb8f440-c976-41ec-a92b-d80d4a91fc12
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table

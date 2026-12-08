@@ -1,0 +1,11 @@
+# Grafana loads every dashboard JSON file found in /etc/grafana/dashboards into the folder "Pharma Data Warehousing Project".
+apiVersion: 1
+providers:
+  - name: sdi-dashboards
+    folder: Pharma Data Warehousing Project
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
