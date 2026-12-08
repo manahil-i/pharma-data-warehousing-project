@@ -1,0 +1,75 @@
+{
+  "refresh": 1,
+  "months": [
+    "2026-01-01",
+    "2026-02-01",
+    "2026-03-01"
+  ],
+  "created_at": "2026-12-08T15:10:37",
+  "method": "copy of the same calendar month of 2025, times moved forward by whole years; deliveries and warehouse snapshots identical to the IER generator (same code and seed)",
+  "parameters": {
+    "seed": 2001,
+    "temperature_noise_c": 0.15,
+    "micro_batch": 1000
+  },
+  "per_month": [
+    {
+      "month": "2026-01-01",
+      "source_month": "2025-01",
+      "room_readings": 5952,
+      "shipment_readings": 2861,
+      "shipments_with_logger": 29
+    },
+    {
+      "month": "2026-02-01",
+      "source_month": "2025-02",
+      "room_readings": 5376,
+      "shipment_readings": 3130,
+      "shipments_with_logger": 34
+    },
+    {
+      "month": "2026-03-01",
+      "source_month": "2025-03",
+      "room_readings": 5952,
+      "shipment_readings": 2401,
+      "shipments_with_logger": 25
+    }
+  ],
+  "rows_written": {
+    "03_manufacturer_delivery_data_refresh1.csv": 108,
+    "04_warehouse_data_refresh1.csv": 12801,
+    "07_iot_streaming_data_refresh1_2026-01.csv": 8816,
+    "07_iot_streaming_data_refresh1_2026-02.csv": 8509,
+    "07_iot_streaming_data_refresh1_2026-03.csv": 8355
+  },
+  "clean_rows": {
+    "deliveries": 106,
+    "warehouse_snapshots": 12799,
+    "sensor_readings": 25672
+  },
+  "injected_bad_rows": {
+    "iot": {
+      "bad_time": 1,
+      "duplicate_reading": 2,
+      "impossible_humidity": 1,
+      "impossible_temperature": 2,
+      "missing_device": 2
+    },
+    "deliveries": {
+      "duplicate_shipment_line": 1,
+      "delivered_before_dispatch": 1
+    },
+    "warehouse": {
+      "missing_warehouse_id": 1,
+      "invalid_snapshot_date": 1
+    }
+  },
+  "demo_story": {
+    "type": "cold room failure",
+    "device": "IOT-WH002-COLD-01",
+    "day": "2026-02-17",
+    "readings_out_of_range": 4
+  },
+  "scd_change": null,
+  "readings_out_of_range": 108
+}

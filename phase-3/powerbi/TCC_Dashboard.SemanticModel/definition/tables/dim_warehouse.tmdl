@@ -1,0 +1,145 @@
+table dim_warehouse
+	lineageTag: df556f80-a1ba-4895-b8a0-966893fe3963
+
+	column warehouse_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fda53786-d6d2-4c92-84aa-090a1c22dd3f
+		summarizeBy: none
+		sourceColumn: warehouse_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: e37c3e95-9059-402c-b56b-72cf45e42a55
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_gln
+		dataType: string
+		lineageTag: 26291e38-617d-4d9c-9945-66a2a8d7a6fe
+		summarizeBy: none
+		sourceColumn: warehouse_gln
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 1a237d1d-8e57-46b5-83f9-20ab173d935d
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_short
+		dataType: string
+		lineageTag: 7a479a1e-ca6d-4036-8759-8fd6f6f99b34
+		summarizeBy: none
+		sourceColumn: warehouse_short
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_region
+		dataType: string
+		lineageTag: 2652b7c5-32c9-402e-ada9-264d39bc6e16
+		summarizeBy: none
+		sourceColumn: warehouse_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_type
+		dataType: string
+		lineageTag: 9872e959-5dd8-49ee-8e1d-43a12d3c480a
+		summarizeBy: none
+		sourceColumn: warehouse_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cold_chain_capable
+		dataType: string
+		lineageTag: 2fff81b2-43c3-4b40-8ec5-6dc3c8db86a6
+		summarizeBy: none
+		sourceColumn: cold_chain_capable
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_packs
+		dataType: int64
+		formatString: 0
+		lineageTag: f084914e-34bd-4b30-9814-84196da064cc
+		summarizeBy: none
+		sourceColumn: capacity_packs
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_band
+		dataType: string
+		lineageTag: a9cf6b25-51a7-421b-b181-3734f2ff9677
+		summarizeBy: none
+		sourceColumn: capacity_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: dde08b27-7fe4-4357-8b89-9452c37fcd97
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 949172f8-1941-449f-8757-82e4573fdf4a
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column row_effective_from
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8177b67f-0bdb-455e-a243-5430d4a885b0
+		summarizeBy: none
+		sourceColumn: row_effective_from
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column row_effective_to
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0ff08d89-8aaa-436b-bac4-e79acc88f3b3
+		summarizeBy: none
+		sourceColumn: row_effective_to
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_current
+		dataType: string
+		lineageTag: cc30a903-4487-4672-8365-707f7013ee91
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_warehouse = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma"),
+				    bi_tcc_dim_warehouse = Source{[Schema="bi_tcc",Item="dim_warehouse"]}[Data]
+				in
+				    bi_tcc_dim_warehouse
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+table dim_time
+	lineageTag: 8aa53662-7ed4-496f-bdbc-757135fe9b91
+
+	column time_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c95869ea-d113-4f2b-a3a5-b04c65660409
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_label
+		dataType: string
+		lineageTag: 40bd3f02-9830-47ee-8c0e-ab9e3722a15e
+		summarizeBy: none
+		sourceColumn: hour_label
+		sortByColumn: time_key
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_part
+		dataType: string
+		lineageTag: e1b9b09f-a073-4dec-9cab-8370b44d596c
+		summarizeBy: none
+		sourceColumn: day_part
+
+		annotation SummarizationSetBy = Automatic
+
+	column work_shift
+		dataType: string
+		lineageTag: 15771ce6-35ab-4a47-9e45-931e02a57f4a
+		summarizeBy: none
+		sourceColumn: work_shift
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_time = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma"),
+				    bi_tcc_dim_time = Source{[Schema="bi_tcc",Item="dim_time"]}[Data]
+				in
+				    bi_tcc_dim_time
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

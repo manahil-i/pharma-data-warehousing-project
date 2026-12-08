@@ -1,0 +1,24 @@
+# data and generated files are NOT pushed to GitHub (too big)
+data/landing/*
+data/archive/*
+data/failed/*
+data/generated/*
+data/source/*
+data/ier/landing/*
+data/ier/archive/*
+data/ier/failed/*
+data/ier/generated/*
+data/tcc/landing/*
+data/tcc/archive/*
+data/tcc/failed/*
+data/tcc/generated/*
+mart/*
+logs/*
+!**/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# Power BI project: local cache and settings are not pushed
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

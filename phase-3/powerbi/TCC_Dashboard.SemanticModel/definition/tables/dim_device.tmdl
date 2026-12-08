@@ -1,0 +1,143 @@
+table dim_device
+	lineageTag: b950aac4-421b-4cc9-9641-931921c17660
+
+	column device_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9fe09db0-7fcc-4834-9c00-019d84e29ff0
+		summarizeBy: none
+		sourceColumn: device_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column device_id
+		dataType: string
+		lineageTag: a2b29787-1822-4453-b0ab-c318447b52ad
+		summarizeBy: none
+		sourceColumn: device_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column device_type
+		dataType: string
+		lineageTag: ce2c7b26-b007-41cf-949a-ae36d5f108ee
+		summarizeBy: none
+		sourceColumn: device_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_type
+		dataType: string
+		lineageTag: 3aad1a29-874a-4260-b7da-c5f79a9d2ac6
+		summarizeBy: none
+		sourceColumn: location_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 8e15dbe6-bbfa-4164-8f93-553942c1fb01
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_zone_id
+		dataType: string
+		lineageTag: b531e8bf-3fe6-42f2-9a2d-08d45345e8d4
+		summarizeBy: none
+		sourceColumn: storage_zone_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column monitored_area
+		dataType: string
+		lineageTag: 4c13250c-a395-4854-a73b-3fbc4f3b77c4
+		summarizeBy: none
+		sourceColumn: monitored_area
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type
+		dataType: string
+		lineageTag: 9d0d4d20-0c83-4562-9652-457800c0c928
+		summarizeBy: none
+		sourceColumn: room_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column allowed_range
+		dataType: string
+		lineageTag: be82b891-4693-408b-b760-41c41b474c0d
+		summarizeBy: none
+		sourceColumn: allowed_range
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_allowed_c
+		dataType: int64
+		formatString: 0
+		lineageTag: 73448c37-19fd-4cca-afd4-bea0217019cb
+		summarizeBy: none
+		sourceColumn: min_allowed_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_allowed_c
+		dataType: int64
+		formatString: 0
+		lineageTag: 133f4cae-187d-4232-b038-32eb0134fc4d
+		summarizeBy: none
+		sourceColumn: max_allowed_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_humidity_pct
+		dataType: int64
+		formatString: 0
+		lineageTag: 0025e7ab-7e83-4f92-8fa5-b7b58bd3c9cd
+		summarizeBy: none
+		sourceColumn: max_humidity_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_stream
+		dataType: string
+		lineageTag: 63285217-8c47-45e0-80c5-d4590715e4e5
+		summarizeBy: none
+		sourceColumn: source_stream
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_reading_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3abb0594-1f42-4779-9957-426ab544adcb
+		summarizeBy: none
+		sourceColumn: first_reading_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Room = IF ( dim_device[location_type] = "Warehouse room", MID ( dim_device[monitored_area], 7, 30 ), "In transit" )
+		dataType: string
+		lineageTag: e501d239-03b1-4bd8-80bf-ad24d573929b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_device = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "pharma"),
+				    bi_tcc_dim_device = Source{[Schema="bi_tcc",Item="dim_device"]}[Data]
+				in
+				    bi_tcc_dim_device
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

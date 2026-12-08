@@ -1,0 +1,253 @@
+table _Measures
+	lineageTag: 4de95f9c-327f-4677-8c2b-2c40cb1c479c
+
+	measure Readings = COUNTROWS ( fact_cold_chain_reading )
+		formatString: #,0
+		lineageTag: 403ced49-1c3c-4082-9de8-53916f80339a
+
+	measure 'Out of Range Readings' = SUM ( fact_cold_chain_reading[out_of_range] ) + 0
+		formatString: #,0
+		lineageTag: 18b950fd-c4fe-4c03-b833-5f43f342d124
+
+	measure 'In Range Readings' = [Readings] - [Out of Range Readings]
+		formatString: #,0
+		lineageTag: 06fcde22-08b6-41ff-9123-56e86ffc3b48
+
+	measure 'In Range %' = DIVIDE ( [In Range Readings], [Readings] )
+		formatString: 0.00%
+		lineageTag: 2cd4d55c-f5b3-4f37-a134-c2fa3fe52ac4
+
+	measure 'In Range Fraction' = IF ( [Readings] > 0, FORMAT ( [In Range Readings], "#,0" ) & " / " & FORMAT ( [Readings], "#,0" ) )
+		lineageTag: 07a47e4b-f0eb-4c21-af6e-b909b2aa233f
+
+	measure 'In Range Target Text' = IF ( ISBLANK ( [In Range %] ), "", IF ( [In Range %] >= 0.995, "✓ on target (99.5%)", "✗ below target (99.5%)" ) )
+		lineageTag: 3a9e84e9-1457-489c-80e6-5e448c200fd6
+
+	measure 'In Range Target Colour' = IF ( ISBLANK ( [In Range %] ) || [In Range %] >= 0.995, "#1E8449", "#C0392B" )
+		lineageTag: 46de35b1-a7a7-4688-a8f2-b98ae999971a
+
+	measure 'Hours Out of Range' = DIVIDE ( SUM ( fact_cold_chain_reading[out_of_range_minutes] ), 60 ) + 0
+		formatString: #,0.0
+		lineageTag: 3d6ca53d-201b-4c80-9d52-ef2239094afc
+
+	measure 'Hours Out of Range Text' = FORMAT ( [Out of Range Readings], "#,0" ) & " readings outside the allowed range"
+		lineageTag: de06ed0f-b640-41b6-9715-fee9e1289e54
+
+	measure 'Hours Out of Range Colour' = IF ( [Hours Out of Range] = 0, "#1E8449", "#C0392B" )
+		lineageTag: 1eaecc59-8f31-4ac9-8614-529c54e5ea2a
+
+	measure Loggers = DISTINCTCOUNT ( fact_cold_chain_reading[device_key] )
+		formatString: #,0
+		lineageTag: 8df3084b-0764-4f5d-a3e0-28e6b0b4d077
+
+	measure 'Loggers with Excursions' = CALCULATE ( DISTINCTCOUNT ( fact_cold_chain_reading[device_key] ), fact_cold_chain_reading[out_of_range] = 1 ) + 0
+		formatString: #,0
+		lineageTag: 62de0e45-5bd1-48b6-a6b8-7d3c29403860
+
+	measure 'Loggers Text' = IF ( [Loggers] > 0, "of " & FORMAT ( [Loggers], "#,0" ) & " loggers (rooms + shipments)", "" )
+		lineageTag: 929ce7c0-14a4-4801-a9e4-2ab36d5652a7
+
+	measure 'Loggers Colour' = IF ( [Loggers with Excursions] = 0, "#1E8449", "#C0392B" )
+		lineageTag: 43820cd3-fbec-40cb-970c-b8cc21a71f30
+
+	measure Knocks = SUM ( fact_cold_chain_reading[shock_alert] ) + 0
+		formatString: #,0
+		lineageTag: 0b49bf5c-f8ba-4b42-bb19-f067e84756b2
+
+	measure 'Critical Knocks' = CALCULATE ( SUM ( fact_cold_chain_reading[shock_alert] ), fact_cold_chain_reading[shock_g] >= 3.5 ) + 0
+		formatString: #,0
+		lineageTag: 2f52b34e-a6c6-415d-b703-977b076779c2
+
+	measure 'Knocks Text' = FORMAT ( [Critical Knocks], "#,0" ) & " critical (3.5 g or more)"
+		lineageTag: 2a0c7cb2-85d6-4cfc-8b41-4d4736812ee9
+
+	measure 'Knocks Colour' = IF ( [Knocks] = 0, "#1E8449", "#C0392B" )
+		lineageTag: 41700562-13d7-4d38-9af5-ea6a42e1b8be
+
+	measure 'In-Transit Alerts' = CALCULATE ( SUM ( fact_cold_chain_reading[shock_alert] ) + SUM ( fact_cold_chain_reading[out_of_range] ), fact_cold_chain_reading[vehicle_key] > 0 )
+		formatString: #,0
+		lineageTag: fa72993d-e1f2-479b-b16b-4e1616389c56
+
+	measure 'Neutral Colour' = "#5E4B85"
+		lineageTag: 12de7e8c-e78a-4607-8599-a7c91308faa1
+
+	measure 'Room Heat Colour' = ```
+			
+			VAR h = [Hours Out of Range]
+			VAR mx = MAXX ( CROSSJOIN ( ALLSELECTED ( dim_warehouse[warehouse_short] ), ALLSELECTED ( dim_device[Room] ) ), [Hours Out of Range] )
+			VAR r = DIVIDE ( h, mx )
+			RETURN SWITCH ( TRUE (), ISBLANK ( h ), BLANK (), h = 0, "#FFFFFF", r <= 0.33, "#FCF3CF", r <= 0.66, "#FAD7A0", "#F1948A" )
+			
+			```
+		lineageTag: d3390bc9-85ad-4f96-b406-a79c5e097e85
+
+	measure 'Transit Heat Colour' = ```
+			
+			VAR a = [In-Transit Alerts]
+			VAR mx = MAXX ( CROSSJOIN ( ALLSELECTED ( dim_vehicle[Vehicle] ), ALLSELECTED ( dim_date[quarter_label] ) ), [In-Transit Alerts] )
+			VAR r = DIVIDE ( a, mx )
+			RETURN SWITCH ( TRUE (), ISBLANK ( a ), BLANK (), a = 0, "#FFFFFF", r <= 0.33, "#FCF3CF", r <= 0.66, "#FAD7A0", "#F1948A" )
+			
+			```
+		lineageTag: 4775cf37-fbb7-4e80-9abc-49f4de13a150
+
+	measure 'Worst Reading °C' = ```
+			
+			VAR worst = MAX ( fact_cold_chain_reading[excursion_c] )
+			RETURN MAXX ( FILTER ( fact_cold_chain_reading, fact_cold_chain_reading[excursion_c] = worst ), fact_cold_chain_reading[temperature_c] )
+			
+			```
+		formatString: 0.0
+		lineageTag: e4f93221-9b44-499e-994d-656469e09e8f
+
+	measure 'Event Level' = IF ( MAX ( fact_cold_chain_reading[excursion_c] ) > 2 || [Hours Out of Range] >= 6, "Critical", "Warning" )
+		lineageTag: f9a91777-93c7-44ed-8997-610b07ebd017
+
+	measure 'Door Open' = IF ( CALCULATE ( COUNTROWS ( fact_cold_chain_reading ), dim_reading_profile[door_open] = "Y" ) > 0, "Yes", "No" )
+		lineageTag: fd0ea6b0-77fa-4821-8a03-f4619153632e
+
+	measure 'Hold Button Label' = ```
+			
+			IF (
+			    HASONEVALUE ( fact_cold_chain_reading[excursion_event_id] ) && NOT ISBLANK ( SELECTEDVALUE ( fact_cold_chain_reading[excursion_event_id] ) ),
+			    "Place quality hold: " & SELECTEDVALUE ( dim_device[monitored_area] ) & " · "
+			        & FORMAT ( SELECTEDVALUE ( fact_cold_chain_reading[excursion_start_ts] ), "d mmm yyyy hh:mm" ),
+			    "Select one excursion in the list, then place a quality hold"
+			)
+			
+			```
+		lineageTag: 5c7257c5-d06d-43f0-b53d-d4e888aa2159
+
+	measure 'Hold URL' = ```
+			
+			VAR base = "http://localhost:8000/actions/tcc/hold"
+			RETURN
+			IF (
+			    HASONEVALUE ( fact_cold_chain_reading[excursion_event_id] ) && NOT ISBLANK ( SELECTEDVALUE ( fact_cold_chain_reading[excursion_event_id] ) ),
+			    base
+			        & "?reading=" & SELECTEDVALUE ( fact_cold_chain_reading[excursion_event_id] )
+			        & "&device=" & SELECTEDVALUE ( dim_device[device_id] )
+			        & "&location=" & SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_device[monitored_area] ), " ", "%20" ), "°", "%C2%B0" )
+			        & "&warehouse=" & SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_warehouse[warehouse_name] ), " ", "%20" ), "°", "%C2%B0" )
+			        & "&shipment=" & SELECTEDVALUE ( dim_shipment[shipment_id] )
+			        & "&time=" & SUBSTITUTE ( SUBSTITUTE ( FORMAT ( SELECTEDVALUE ( fact_cold_chain_reading[excursion_start_ts] ), "yyyy-mm-dd hh:mm" ), " ", "%20" ), "°", "%C2%B0" )
+			        & "&temp=" & FORMAT ( [Worst Reading °C], "0.00" )
+			        & "&allowed=" & SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_device[allowed_range] ), " ", "%20" ), "°", "%C2%B0" ),
+			    base
+			)
+			
+			```
+		lineageTag: 7e6209a5-68aa-4238-9625-e7e369560725
+
+	measure 'Data Up To' = IF ( ISBLANK ( MAX ( refresh_info[readings_up_to] ) ), "No data yet", "Readings up to " & FORMAT ( MAX ( refresh_info[readings_up_to] ), "d mmm yyyy" ) )
+		lineageTag: 581a2e25-1bb7-4abf-8005-aff273688320
+
+	measure 'Refreshed At' = FORMAT ( MAX ( refresh_info[published_at] ) + TIME ( 5, 0, 0 ), "d mmm yyyy, hh:mm" ) & " PKT"
+		lineageTag: b4f8279e-fe9f-4cb2-bc83-f014405d8a9e
+
+	measure 'Page Subtitle' = [Data Up To] & "  ·  refreshed " & [Refreshed At] & "  ·  allowed: cold rooms 2-8 °C, ambient 15-25 °C, shipments = range of the medicine"
+		lineageTag: d071ca4e-3eb3-4d53-b345-80c1b872edbd
+
+	measure Shipments = CALCULATE ( DISTINCTCOUNT ( fact_cold_chain_reading[shipment_key] ), fact_cold_chain_reading[shipment_key] > 0 )
+		formatString: #,0
+		lineageTag: 9e827d13-f249-4885-bb92-2ceb48243a9d
+
+	measure 'OTIF Shipments' = CALCULATE ( [Shipments], dim_shipment[otif] = "Y" )
+		formatString: #,0
+		lineageTag: 4b9a6ace-ea0f-4da6-adb2-fea1a78590c9
+
+	measure 'OTIF %' = DIVIDE ( [OTIF Shipments] + 0, [Shipments] )
+		formatString: 0.0%
+		lineageTag: cb186185-b783-4a1e-84fa-f6a7d7546ed5
+
+	measure 'OTIF Fraction' = IF ( [Shipments] > 0, FORMAT ( [OTIF Shipments] + 0, "#,0" ) & " / " & FORMAT ( [Shipments], "#,0" ) )
+		lineageTag: 342ebd4b-8020-4a4a-8a32-518cd009cf53
+
+	measure 'OTIF Target Text' = IF ( ISBLANK ( [OTIF %] ), "", IF ( [OTIF %] >= 0.95, "✓ on target (95%)", "✗ below target (95%)" ) )
+		lineageTag: 015d98aa-4864-4be8-8d2e-bc5bc6ab6d81
+
+	measure 'OTIF Target Colour' = IF ( ISBLANK ( [OTIF %] ) || [OTIF %] >= 0.95, "#1E8449", "#C0392B" )
+		lineageTag: 175ac364-070f-4753-bc50-abb9c7b4d81f
+
+	measure 'OTIF Target' = 0.95
+		formatString: 0%
+		lineageTag: 1d568a9b-07cd-4e69-96f6-343e92f30cf2
+
+	measure 'On-Time %' = DIVIDE ( CALCULATE ( [Shipments], dim_shipment[on_time] = "Y" ) + 0, [Shipments] )
+		formatString: 0.0%
+		lineageTag: bf943b36-df7f-473c-b215-3c36de08cf92
+
+	measure 'In-Full %' = DIVIDE ( CALCULATE ( [Shipments], dim_shipment[in_full] = "Y" ) + 0, [Shipments] )
+		formatString: 0.0%
+		lineageTag: 0c8302d1-6531-4eea-813a-dac9242e2e20
+
+	measure 'Freight Cost' = CALCULATE ( SUM ( dim_shipment[freight_cost_usd] ), fact_cold_chain_reading[shipment_key] > 0, fact_cold_chain_reading )
+		formatString: \$#,0
+		lineageTag: 506a51a0-483f-4344-a0bd-63ee4ce5b2ea
+
+	measure 'Packs Shipped' = CALCULATE ( SUM ( dim_shipment[shipped_packs] ), fact_cold_chain_reading[shipment_key] > 0, fact_cold_chain_reading )
+		formatString: #,0
+		lineageTag: 0e6e0f94-d520-4578-814c-5eea13cfa96e
+
+	measure 'Freight Cost per Pack' = DIVIDE ( [Freight Cost], [Packs Shipped] )
+		formatString: \$0.000
+		lineageTag: 126a368f-9856-4b1d-ba1a-2b17437f6798
+
+	measure 'Pack Miles' = CALCULATE ( SUMX ( dim_shipment, dim_shipment[shipped_packs] * dim_shipment[distance_miles] ), fact_cold_chain_reading[shipment_key] > 0, fact_cold_chain_reading )
+		formatString: #,0
+		lineageTag: ddedb643-df11-4b52-81c5-2ffd54ac513c
+
+	measure 'Freight per Pack per 1,000 Miles' = DIVIDE ( [Freight Cost], [Pack Miles] ) * 1000
+		formatString: \$0.00
+		lineageTag: b0261d8b-29a6-4fe9-8cac-087d21fff28d
+
+	measure 'Freight Text' = IF ( [Freight Cost] > 0, FORMAT ( [Freight per Pack per 1,000 Miles], "\$0.00" ) & " per pack for every 1,000 miles (fair across distances)", "" )
+		lineageTag: ee5d4364-571f-45fb-8247-8f6b5bee1a23
+
+	measure 'Shipments with Alerts' = CALCULATE ( [Shipments], FILTER ( fact_cold_chain_reading, fact_cold_chain_reading[shock_alert] = 1 || fact_cold_chain_reading[out_of_range] = 1 ) ) + 0
+		formatString: #,0
+		lineageTag: e86d692e-809f-467b-bcd6-1bdaf95f5ff7
+
+	measure 'Alert Shipments Fraction' = IF ( [Shipments] > 0, FORMAT ( [Shipments with Alerts], "#,0" ) & " / " & FORMAT ( [Shipments], "#,0" ) )
+		lineageTag: a77caf97-cf5b-46dc-a032-84740e17e1ea
+
+	measure 'Alert Shipments Text' = IF ( [Shipments] > 0, FORMAT ( DIVIDE ( [Shipments with Alerts], [Shipments] ), "0.0%" ) & " of shipments had a knock or breach", "" )
+		lineageTag: 58d7f283-72c9-4a88-8641-bd57131fe9a8
+
+	measure 'Packs Damaged or Short' = CALCULATE ( SUM ( dim_shipment[damaged_packs] ) + SUM ( dim_shipment[short_packs] ), fact_cold_chain_reading[shipment_key] > 0, fact_cold_chain_reading )
+		formatString: #,0
+		lineageTag: ab3378e7-98d3-4670-8e9c-672ea2518ecc
+
+	measure 'Damage Text' = IF ( [Packs Shipped] > 0, FORMAT ( DIVIDE ( [Packs Damaged or Short], [Packs Shipped] ), "0.00%" ) & " of packs shipped", "" )
+		lineageTag: a62112e8-eac8-4f62-b8d1-5ecff34652cf
+
+	measure 'Packs Exposed in Transit' = CALCULATE ( SUM ( dim_shipment[shipped_packs] ), FILTER ( fact_cold_chain_reading, fact_cold_chain_reading[shipment_key] > 0 && ( fact_cold_chain_reading[shock_alert] = 1 || fact_cold_chain_reading[out_of_range] = 1 ) ) ) + 0
+		formatString: #,0
+		lineageTag: 31eb73df-17b7-49f0-a995-b075677b34ef
+
+	measure 'Exposure Text' = FORMAT ( [Shipments with Alerts], "#,0" ) & " shipments · " & FORMAT ( [Knocks], "#,0" ) & " knocks (" & FORMAT ( [Critical Knocks], "#,0" ) & " critical)"
+		lineageTag: 4766c833-9022-48e0-9e87-64d93148feb7
+
+	measure 'Trip Max Temp' = MAX ( fact_cold_chain_reading[temperature_c] )
+		formatString: 0.0
+		lineageTag: 5cffce6c-4692-472c-ace6-7ab5e7ae5856
+
+	measure 'Trip Alerts' = SUM ( fact_cold_chain_reading[shock_alert] ) + SUM ( fact_cold_chain_reading[out_of_range] )
+		formatString: 0
+		lineageTag: f99ff8a5-9afa-4302-9562-6fb347a0b378
+
+	measure 'Carrier Subtitle' = [Data Up To] & "  ·  shipments whose logger sent readings in the selected dates  ·  OTIF = every line on time and in full"
+		lineageTag: 10fb126c-fba6-4567-b6dd-a4544ebcc83f
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
