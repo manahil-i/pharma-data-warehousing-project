@@ -7,7 +7,7 @@ Demo Video Link: https://drive.google.com/drive/folders/1hqaVS51tTArPRo-hXcKmKTe
 |---|---|---|
 | 1 | Sales & Demand Intelligence (SDI) | [phase-1](phase-1) |
 | 2 | Inventory, Expiry & Replenishment (IER) | [phase-2](phase-2) |
-| 3 | coming soon | – |
+| 3 | Traceability & Cold Chain (TCC) | [phase-3](phase-3) |
 | 4 | Enterprise fact constellation | – |
 
 Each phase folder is a complete project: open its README for setup, demo video and deliverables.
