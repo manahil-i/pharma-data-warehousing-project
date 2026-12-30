@@ -95,6 +95,7 @@ Each refresh generates 3 new months by copying the same months of 2025 (refresh 
 | Endpoint | What it does |
 |---|---|
 | `/actions/tcc/hold?...` | Power BI button *Place quality hold*: saves the selected excursion event in `monitoring.tcc_quality_holds` |
+| `/actions/tcc/contact?...` | Power BI button *Contact carrier*: saves the selected shipment in `monitoring.tcc_carrier_contacts` |
 | `/actions/tcc/next-refresh` | starts the next data refresh |
 | `/actions/tcc/run-pipeline` | starts `tcc_pipeline` now |
 | `POST /tcc/files` | upload a CSV into `data/tcc/landing` (07_ files are streamed) |

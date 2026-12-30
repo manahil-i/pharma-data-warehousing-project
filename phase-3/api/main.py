@@ -12,7 +12,8 @@ Endpoints (try them all in the browser at http://localhost:8000/docs):
     GET  /status                  files waiting, last loads, last Airflow runs
     GET  /requests                the last calls made to this API (also shown in Grafana)
 Phase 2 (IER): POST /ier/files, /actions/ier/next-refresh, /actions/ier/run-pipeline and /actions/ier/replenish.
-Phase 3 (TCC): POST /tcc/files, /actions/tcc/next-refresh, /actions/tcc/run-pipeline and /actions/tcc/hold.
+Phase 3 (TCC): POST /tcc/files, /actions/tcc/next-refresh, /actions/tcc/run-pipeline,
+                      /actions/tcc/hold and /actions/tcc/contact.
 Every call is logged in monitoring.api_requests.
 """
 import csv
@@ -424,7 +425,8 @@ def ier_replenish(gtin14: str = "", medicine: str = "", warehouse_id: str = "", 
 
 
 # ------------------------------------------------------------------ Phase 3: TCC (Traceability & Cold Chain)
-# Phase 3 has ONE action button: 'Place quality hold' (saved in monitoring.tcc_quality_holds),
+# Phase 3 has TWO action buttons: 'Place quality hold' (saved in monitoring.tcc_quality_holds)
+# and 'Contact carrier' (saved in monitoring.tcc_carrier_contacts),
 # plus the refresh helpers. The TCC mart also computes alerts (agg_tcc_alerts) for the Phase 4 action center.
 from tcc import config as tcc_config     # noqa: E402  (TCC folders and schema)
 
@@ -518,3 +520,30 @@ def tcc_hold(reading: str = "", device: str = "", location: str = "", warehouse:
     return page(f"Quality hold #{hold_id} placed",
                 f"Stock at <b>{location}</b> ({warehouse}) is on hold until QA checks it: "
                 f"{temp:.1f} °C on {time}, allowed {allowed}.")
+
+
+@app.get("/actions/tcc/contact", response_class=HTMLResponse)
+def tcc_contact(shipment: str = "", carrier: str = "", vehicle: str = "", medicine: str = "", delivered: str = "",
+                alerts: int = 0, temp: float = 0, allowed: str = "", otif: str = ""):
+    """TCC button 'Contact carrier': saves the selected shipment in monitoring.tcc_carrier_contacts."""
+    if not shipment or shipment == "NONE":
+        log_request("/actions/tcc/contact", status="rejected", message="no shipment selected")
+        return page("Select one shipment first",
+                    "Click exactly one row in the shipment table, then press the button.", ok=False)
+    with psycopg2.connect(**config.PG) as conn, conn.cursor() as cur:
+        cur.execute("SELECT contact_id FROM monitoring.tcc_carrier_contacts WHERE shipment_id = %s", (shipment,))
+        old = cur.fetchone()
+        if old:
+            log_request("/actions/tcc/contact", status="rejected", message=f"{shipment} already requested #{old[0]}")
+            return page(f"Already requested (#{old[0]})",
+                        f"A contact request to <b>{carrier}</b> about shipment <b>{shipment}</b> already exists.", ok=False)
+        cur.execute("""INSERT INTO monitoring.tcc_carrier_contacts (shipment_id, carrier_name, vehicle_id, medicine,
+                           delivery_date, alerts, max_temp_c, allowed_range, otif)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING contact_id""",
+                    (shipment, carrier, vehicle, medicine, delivered or None, alerts, temp, allowed, otif))
+        contact_id = cur.fetchone()[0]
+    log_request("/actions/tcc/contact", message=f"#{contact_id} {carrier} {shipment}")
+    return page(f"Carrier contact request #{contact_id} saved",
+                f"<b>{carrier}</b> is to be contacted about shipment <b>{shipment}</b> ({medicine}): "
+                f"{alerts} knocks or breaches, highest temperature {temp:.1f} °C (allowed {allowed}), "
+                f"on time in full: {'yes' if otif == 'Y' else 'no'}.")

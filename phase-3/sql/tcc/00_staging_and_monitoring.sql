@@ -4,6 +4,7 @@
 --   monitoring.tcc_*         : logs that feed the 4 TCC Grafana dashboards
 --   monitoring.tcc_live_alerts   : excursions found WHILE the sensor stream is read (dynamic range check)
 --   monitoring.tcc_quality_holds : written by the Power BI button 'Place quality hold'
+--   monitoring.tcc_carrier_contacts : written by the Power BI button 'Contact carrier'
 -- Shared with SDI / IER: monitoring.etl_batches (control table) and the helper functions
 -- staging.is_date / staging.is_num (created by sql/postgres/01_staging_and_monitoring.sql).
 -- =====================================================================
@@ -72,4 +73,11 @@ CREATE TABLE IF NOT EXISTS monitoring.tcc_quality_holds (
     hold_id SERIAL PRIMARY KEY, requested_at TIMESTAMP DEFAULT now(), sensor_reading_id TEXT,
     device_id TEXT, location TEXT, warehouse_name TEXT, shipment_id TEXT, event_time TEXT,
     temperature_c NUMERIC(6,2), allowed_range TEXT, status TEXT DEFAULT 'On hold – QA to inspect'
+);
+
+-- Power BI action button (Phase 3 dashboard): contact the carrier of a shipment
+CREATE TABLE IF NOT EXISTS monitoring.tcc_carrier_contacts (
+    contact_id SERIAL PRIMARY KEY, requested_at TIMESTAMP DEFAULT now(), shipment_id TEXT, carrier_name TEXT,
+    vehicle_id TEXT, medicine TEXT, delivery_date DATE, alerts INTEGER, max_temp_c NUMERIC(6,2),
+    allowed_range TEXT, otif TEXT, status TEXT DEFAULT 'Open – carrier to reply'
 );
